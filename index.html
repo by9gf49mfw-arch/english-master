@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="EnglishMaster">
+    <meta name="theme-color" content="#4f46e5">
+    <title>EnglishMaster Pro — Parcours Complet A2 → B2</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeSlideUp {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-enter { animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .animate-shake { animation: shake 0.3s ease-in-out; }
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+            70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .mic-recording { animation: pulseRing 1.4s infinite; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- EN-TÊTE FIXE -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Logo & Titre -->
+            <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="switchMainTab('dashboard')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 leading-none">
+                            EnglishMaster <span class="text-indigo-600">Pro</span>
+                        </h1>
+                        <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            A2 → B2
+                        </span>
+                    </div>
+                    <p class="text-[11px] font-medium text-slate-400 hidden sm:block mt-0.5">Coach Anglais Complet • Mobile & Web</p>
+                </div>
+            </div>
+
+            <!-- Indicateurs & Bouton Installer sur Téléphone -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+                <button onclick="openInstallModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all cursor-pointer shadow-xs" title="Installer comme application mobile">
+                    <i class="fa-solid fa-mobile-screen-button text-indigo-400"></i>
+                    <span class="hidden sm:inline">App Mobile</span>
+                </button>
+
+                <div class="flex items-center gap-1 bg-amber-50 border border-amber-200/80 text-amber-700 px-2.5 py-1.5 rounded-full text-xs font-bold" title="Série de jours / bonnes réponses">
+                    <i class="fa-solid fa-fire text-amber-500"></i>
+                    <span id="header-streak">0</span>
+                </div>
+
+                <div class="flex items-center gap-1 bg-indigo-50 border border-indigo-200/80 text-indigo-700 px-2.5 py-1.5 rounded-full text-xs font-bold" title="Points XP cumulés">
+                    <i class="fa-solid fa-star text-indigo-500"></i>
+                    <span id="header-xp">0</span> <span class="hidden xs:inline">XP</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- BARRE DES 7 ONGLETS DE NAVIGATION -->
+        <nav class="bg-slate-50/90 border-t border-slate-200/80">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 flex overflow-x-auto no-scrollbar gap-1.5 py-2">
+                <button id="nav-dashboard" onclick="switchMainTab('dashboard')" class="main-nav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-indigo-600 text-white shadow-xs cursor-pointer">
+                    <i class="fa-solid fa-chart-line"></i><span>Tableau de bord</span>
+                </button>
+                <button id="nav-conjugation" onclick="switchMainTab('conjugation')" class="main-nav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-white hover:text-slate-900 cursor-pointer">
+                    <i class="fa-solid fa-clock-rotate-left"></i><span>Conjugaison (12 Temps)</span>
+                </button>
+                <button id="nav-grammar" onclick="switchMainTab('grammar')" class="main-nav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-white hover:text-slate-900 cursor-pointer">
+                    <i class="fa-solid fa-sitemap"></i><span>Grammaire (A1→C2)</span>
+                </button>
+                <button id="nav-vocabulary" onclick="switchMainTab('vocabulary')" class="main-nav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-white hover:text-slate-900 cursor-pointer">
+                    <i class="fa-solid fa-book-bookmark"></i><span>Oxford 3000</span>
+                </button>
+                <button id="nav-immersion" onclick="switchMainTab('immersion')" class="main-nav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-white hover:text-slate-900 cursor-pointer">
+                    <i class="fa-solid fa-headphones text-rose-500"></i><span>Oral, Écoute & Netflix</span>
+                </button>
+                <button id="nav-writing" onclick="switchMainTab('writing')" class="main-nav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-white hover:text-slate-900 cursor-pointer">
+                    <i class="fa-solid fa-wand-magic-sparkles text-violet-500"></i><span>Atelier & Correcteur IA</span>
+                </button>
+                <button id="nav-srs" onclick="switchMainTab('srs')" class="main-nav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-white hover:text-slate-900 cursor-pointer">
+                    <i class="fa-solid fa-brain text-emerald-500"></i><span>Révision SRS & Erreurs</span>
+                    <span id="nav-srs-badge" class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">0</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- CONTENEUR PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+        <!-- ===================================================================== -->
+        <!-- 1. ONGLET TABLEAU DE BORD & CHASSE À L'ERREUR QUOTIDIENNE             -->
+        <!-- ===================================================================== -->
+        <section id="tab-view-dashboard" class="space-y-6 animate-enter">
+            <!-- Bannière Cap B2 -->
+            <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-5 sm:p-7 text-white shadow-lg">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-2 max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold">
+                            <i class="fa-solid fa-compass"></i> Feuille de route personnalisée : A2 → B2
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Ton Tableau de Bord d'Apprentissage</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Chaque exercice validé fait progresser ta jauge <strong>Cap B2</strong>. Tes erreurs sont automatiquement sauvegardées dans ton carnet de révision espacée.
+                        </p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-4 sm:p-5 min-w-[260px] space-y-2.5">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span class="text-indigo-200 uppercase tracking-wider">Progression Cap B2</span>
+                            <span id="dash-b2-percent" class="text-lg font-extrabold text-amber-400">0%</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="dash-b2-bar" class="h-full bg-gradient-to-r from-indigo-400 via-sky-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 5%"></div>
+                        </div>
+                        <p id="dash-level-label" class="text-[11px] text-slate-300">Niveau actuel estimé : <strong class="text-white">A2 Élémentaire</strong></p>
+                    </div>
+                </div>
+
+                <!-- 4 Jauges par compétence -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-6 pt-6 border-t border-white/10">
+                    <div onclick="switchMainTab('conjugation')" class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl p-4 cursor-pointer transition-all">
+                        <div class="flex items-center justify-between text-xs text-indigo-300 font-bold mb-1">
+                            <span>12 Temps</span>
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+                        <div class="text-xl sm:text-2xl font-extrabold"><span id="dash-tenses-count">0</span> / 12</div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Temps maîtrisés</p>
+                    </div>
+
+                    <div onclick="switchMainTab('grammar')" class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl p-4 cursor-pointer transition-all">
+                        <div class="flex items-center justify-between text-xs text-sky-300 font-bold mb-1">
+                            <span>Grammaire A1-C2</span>
+                            <i class="fa-solid fa-sitemap"></i>
+                        </div>
+                        <div class="text-xl sm:text-2xl font-extrabold"><span id="dash-grammar-count">0</span> / 65</div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Chapitres validés</p>
+                    </div>
+
+                    <div onclick="switchMainTab('vocabulary')" class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl p-4 cursor-pointer transition-all">
+                        <div class="flex items-center justify-between text-xs text-emerald-300 font-bold mb-1">
+                            <span>Oxford 3000</span>
+                            <i class="fa-solid fa-book-bookmark"></i>
+                        </div>
+                        <div class="text-xl sm:text-2xl font-extrabold"><span id="dash-oxford-count">0</span> mots</div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Ancrés en phrase</p>
+                    </div>
+
+                    <div onclick="switchMainTab('immersion')" class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl p-4 cursor-pointer transition-all">
+                        <div class="flex items-center justify-between text-xs text-rose-300 font-bold mb-1">
+                            <span>Oral & Écoute</span>
+                            <i class="fa-solid fa-microphone-lines"></i>
+                        </div>
+                        <div class="text-xl sm:text-2xl font-extrabold"><span id="dash-oral-count">0</span> défis</div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Dialogues & prononciation</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grille 2 colonnes : Défi Anti-Automatisme + Sauvegarde/Transfert Mobile -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Widget Chasse à l'erreur francophone -->
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-rose-600">
+                                <i class="fa-solid fa-bug-slash"></i> Entraînement Anti-Automatisme
+                            </span>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Chasse à l'erreur francophone (Calques FR → EN)</h3>
+                        </div>
+                        <button onclick="nextDailyBug()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer">
+                            <i class="fa-solid fa-shuffle mr-1"></i>Autre piège
+                        </button>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-slate-500">
+                        Cette phrase contient une erreur typique commise par les francophones. Repère le piège et réécris la phrase entière correctement :
+                    </p>
+
+                    <div class="p-4 rounded-2xl bg-rose-50/80 border border-rose-200 flex items-center justify-between gap-3">
+                        <p id="daily-bug-sentence" class="font-mono text-sm sm:text-base font-bold text-rose-900"></p>
+                        <span id="daily-bug-level" class="shrink-0 px-2.5 py-1 rounded-lg bg-white text-rose-700 text-xs font-extrabold border border-rose-200">A2→B1</span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <input id="daily-bug-input" type="text" onkeydown="if(event.key==='Enter') checkDailyBug()" placeholder="Réécris la phrase corrigée en anglais..." class="w-full p-3.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none text-sm sm:text-base font-semibold text-slate-800">
+                        <div class="flex justify-end">
+                            <button onclick="checkDailyBug()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-xs cursor-pointer">
+                                Vérifier ma correction
+                            </button>
+                        </div>
+                    </div>
+                    <div id="daily-bug-feedback" class="hidden"></div>
+                </div>
+
+                <!-- Colonne droite : Accès rapides & Sauvegarde JSON -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+                        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-bolt text-amber-500"></i> Accès rapides recommandés
+                        </h3>
+                        <button onclick="switchMainTab('conjugation'); startMixedTensesChallenge();" class="w-full p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left flex items-center justify-between transition-colors cursor-pointer">
+                            <div>
+                                <div class="text-xs font-extrabold text-amber-900">Défi Final Tous les Temps</div>
+                                <div class="text-[11px] text-amber-700">10 questions mélangées A1 → B2</div>
+                            </div>
+                            <i class="fa-solid fa-trophy text-amber-500"></i>
+                        </button>
+                        <button onclick="switchMainTab('immersion'); switchImmersionSubTab('netflix');" class="w-full p-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-left flex items-center justify-between transition-colors cursor-pointer">
+                            <div>
+                                <div class="text-xs font-extrabold text-rose-900">Guide Séries & Films Netflix</div>
+                                <div class="text-[11px] text-rose-700">Immersion active VOST-EN</div>
+                            </div>
+                            <i class="fa-solid fa-film text-rose-500"></i>
+                        </button>
+                        <button onclick="switchMainTab('srs')" class="w-full p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-left flex items-center justify-between transition-colors cursor-pointer">
+                            <div>
+                                <div class="text-xs font-extrabold text-emerald-900">Révision Espacée (SRS)</div>
+                                <div class="text-[11px] text-emerald-700">Revoir tes cartes et erreurs</div>
+                            </div>
+                            <i class="fa-solid fa-brain text-emerald-500"></i>
+                        </button>
+                    </div>
+
+                    <!-- Sauvegarde & Synchronisation manuelle PC <-> Téléphone -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+                        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up text-indigo-600"></i> Sauvegarde & Transfert Mobile
+                        </h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Ta progression est sauvegardée sur cet appareil. Exporte un fichier JSON pour la transférer entre ton ordinateur et ton téléphone.
+                        </p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="exportProgressJSON()" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+                                <i class="fa-solid fa-download text-indigo-600"></i>
+                                <span>Exporter progrès</span>
+                            </button>
+                            <button onclick="document.getElementById('import-json-input').click()" class="px-3 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+                                <i class="fa-solid fa-upload"></i>
+                                <span>Importer progrès</span>
+                            </button>
+                            <input id="import-json-input" type="file" accept=".json,application/json" onchange="importProgressJSON(event)" class="hidden">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 2. ONGLET CONJUGAISON (12 TEMPS + DÉFI FINAL MÉLANGÉ)                 -->
+        <!-- ===================================================================== -->
+        <section id="tab-view-conjugation" class="hidden space-y-6 animate-enter">
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Conjugaison complète</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold">Les 12 Temps de l'Anglais & Défi Final</h2>
+                    <p class="text-xs sm:text-sm text-slate-300 max-w-2xl">
+                        Chaque temps comprend sa mini-leçon, un exercice de construction active et une chasse à l'erreur. Termine par le <strong>Défi Final Mélangé</strong>.
+                    </p>
+                </div>
+                <button onclick="startMixedTensesChallenge()" class="shrink-0 px-5 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span>DÉFI FINAL : TOUS LES TEMPS MÉLANGÉS</span>
+                </button>
+            </div>
+
+            <div id="conjugation-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 space-y-4" id="tenses-sidebar"></div>
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden" id="tense-detail-panel"></div>
+            </div>
+
+            <div id="mixed-tenses-arena" class="hidden bg-white rounded-2xl border-2 border-amber-400 shadow-lg overflow-hidden animate-enter"></div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 3. ONGLET GRAMMAIRE COMPLÈTE (A1 → C2 : 65 CHAPITRES)                 -->
+        <!-- ===================================================================== -->
+        <section id="tab-view-grammar" class="hidden space-y-6 animate-enter">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Programme CECRL Intégral (65 chapitres)</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Grammaire du Niveau A1 au C2</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                            Les niveaux marqués d'une étoile (<i class="fa-solid fa-star text-amber-400 text-xs"></i>) forment ton parcours prioritaire <strong>A2 → B2</strong>.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5" id="grammar-level-filters"></div>
+                </div>
+                <div id="grammar-level-banner" class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs sm:text-sm text-indigo-900 flex items-center justify-between gap-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-3 shadow-xs max-h-[700px] overflow-y-auto space-y-1.5" id="grammar-chapters-list"></div>
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden" id="grammar-chapter-content"></div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 4. ONGLET VOCABULAIRE OXFORD 3000 (OBJECTIF B2)                       -->
+        <!-- ===================================================================== -->
+        <section id="tab-view-vocabulary" class="hidden space-y-6 animate-enter">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800 text-xs font-extrabold">OXFORD 3000™</span>
+                            <span class="text-xs font-semibold text-slate-500">Vocabulaire clé A2 → B1 → B2</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Maîtriser l'Oxford 3000 par la pratique active</h2>
+                    </div>
+                    <a href="https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-sky-600"></i>
+                        <span>Liste officielle Oxford Learner's Dictionaries</span>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-slate-100">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Niveau CECRL</label>
+                        <div class="flex flex-wrap gap-1.5" id="oxford-level-filters">
+                            <button onclick="setOxfordFilter('level', 'ALL')" class="ox-lvl-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white cursor-pointer">Tous</button>
+                            <button onclick="setOxfordFilter('level', 'A2')" class="ox-lvl-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">A2</button>
+                            <button onclick="setOxfordFilter('level', 'B1')" class="ox-lvl-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">B1</button>
+                            <button onclick="setOxfordFilter('level', 'B2')" class="ox-lvl-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">B2</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Thème Oxford 3000</label>
+                        <select onchange="setOxfordFilter('theme', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 bg-white outline-none">
+                            <option value="ALL">Tous les thèmes</option>
+                            <option value="Travail & Carrière">Travail & Carrière</option>
+                            <option value="Société & Opinions">Société & Opinions</option>
+                            <option value="Voyage & Quotidien">Voyage & Quotidien</option>
+                            <option value="Émotions & Nuances">Émotions & Nuances</option>
+                            <option value="Verbes & Connecteurs B2">Verbes & Connecteurs B2</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Atelier de construction sous contrainte active -->
+            <div class="bg-gradient-to-br from-sky-50 via-white to-indigo-50 rounded-2xl border-2 border-sky-200 p-5 sm:p-6 shadow-xs space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-sky-700">
+                            <i class="fa-solid fa-pen-nib mr-1"></i>Défi d'ancrage actif (Anti-automatisme)
+                        </span>
+                        <h3 class="text-lg font-extrabold text-slate-900 mt-0.5">Construis une phrase avec ce(s) mot(s) + la contrainte imposée</h3>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="toggleOxfordPairMode()" id="btn-oxford-pair-mode" class="px-3 py-2 rounded-xl bg-white border border-sky-200 text-sky-700 hover:bg-sky-50 text-xs font-bold cursor-pointer">
+                            <i class="fa-solid fa-dice mr-1"></i>1 mot cible
+                        </button>
+                        <button onclick="pickNewOxfordPrompt()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">
+                            <i class="fa-solid fa-arrows-rotate mr-1"></i>Nouveau tirage
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Contrainte grammaticale aléatoire -->
+                <div id="oxford-constraint-banner" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm font-bold text-amber-900 flex items-center gap-2"></div>
+
+                <div id="oxford-active-prompt-card" class="bg-white rounded-xl border border-slate-200 p-4"></div>
+
+                <div class="space-y-3">
+                    <textarea id="oxford-sentence-input" rows="2" placeholder="Écris une phrase en anglais respectant le(s) mot(s) Oxford 3000 ET la contrainte grammaticale..." class="w-full p-3.5 rounded-xl border-2 border-slate-200 focus:border-sky-500 outline-none text-sm sm:text-base font-medium text-slate-800 resize-none"></textarea>
+                    <div class="flex justify-end">
+                        <button id="btn-check-oxford-sentence" onclick="evaluateOxfordSentenceWithAI()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Vérifier & Corriger avec l'IA</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="oxford-ai-feedback" class="hidden"></div>
+            </div>
+
+            <!-- Catalogue des cartes Oxford 3000 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="oxford-cards-grid"></div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 5. ONGLET ORAL, ÉCOUTE & GUIDE NETFLIX                                -->
+        <!-- ===================================================================== -->
+        <section id="tab-view-immersion" class="hidden space-y-6 animate-enter">
+            <!-- Sous-navigation Oral / Écoute / Netflix -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600">Compréhension & Expression Orale</span>
+                    <h2 class="text-xl font-extrabold text-slate-900">Écoute, Prononciation & Immersion Netflix</h2>
+                </div>
+                <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
+                    <button id="imm-tab-dialogues" onclick="switchImmersionSubTab('dialogues')" class="imm-sub-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-xs cursor-pointer">
+                        <i class="fa-solid fa-ear-listen mr-1"></i>1. Dialogues Audio
+                    </button>
+                    <button id="imm-tab-pronunciation" onclick="switchImmersionSubTab('pronunciation')" class="imm-sub-btn px-3.5 py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">
+                        <i class="fa-solid fa-microphone mr-1"></i>2. Studio Prononciation
+                    </button>
+                    <button id="imm-tab-netflix" onclick="switchImmersionSubTab('netflix')" class="imm-sub-btn px-3.5 py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">
+                        <i class="fa-solid fa-tv mr-1 text-rose-600"></i>3. Guide Netflix (A2→B2)
+                    </button>
+                </div>
+            </div>
+
+            <!-- SOUS-ONGLET 5A : DIALOGUES AUDIO (COMPRÉHENSION ORALE) -->
+            <div id="immersion-view-dialogues" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 space-y-2" id="dialogues-list"></div>
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs" id="dialogue-player-panel"></div>
+            </div>
+
+            <!-- SOUS-ONGLET 5B : STUDIO DE PRONONCIATION (MICRO SPEECHRECOGNITION) -->
+            <div id="immersion-view-pronunciation" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5" id="pronunciation-studio-panel"></div>
+            </div>
+
+            <!-- SOUS-ONGLET 5C : GUIDE NETFLIX (MÉTHODE + RECOMMANDATIONS FILTRABLES) -->
+            <div id="immersion-view-netflix" class="hidden space-y-6">
+                <!-- Méthode en 3 règles d'or -->
+                <div class="bg-gradient-to-r from-slate-900 via-rose-950 to-slate-900 rounded-2xl p-5 sm:p-6 text-white space-y-4">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold uppercase tracking-wider">Méthode d'immersion active</span>
+                        <h3 class="text-xl font-extrabold mt-1">Comment progresser d'A2 à B2 avec Netflix sans être passif ?</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div class="p-4 rounded-xl bg-white/10 border border-white/10 space-y-1">
+                            <div class="font-extrabold text-rose-300 text-sm">1. Sous-titres en ANGLAIS</div>
+                            <p class="text-slate-300 leading-relaxed">Bannis les sous-titres français : ton cerveau lirait le français sans écouter l'anglais. Mets <strong>Audio Anglais + Sous-titres Anglais (CC)</strong>.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white/10 border border-white/10 space-y-1">
+                            <div class="font-extrabold text-amber-300 text-sm">2. La règle des 3 mots max</div>
+                            <p class="text-slate-300 leading-relaxed">Ne mets pas pause toutes les 10 secondes ! Note uniquement <strong>3 expressions utiles par épisode</strong> et ajoute-les à tes flashcards.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-white/10 border border-white/10 space-y-1">
+                            <div class="font-extrabold text-emerald-300 text-sm">3. Le Shadowing (Écho)</div>
+                            <p class="text-slate-300 leading-relaxed">Répète à voix haute 2 ou 3 répliques par épisode en imitant exactement le rythme et l'intonation de l'acteur.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtres Netflix -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="filterNetflix('ALL')" class="nf-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white cursor-pointer">Tout voir</button>
+                        <button onclick="filterNetflix('A2')" class="nf-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 cursor-pointer">Palier A2 (Animation & Accessible)</button>
+                        <button onclick="filterNetflix('B1')" class="nf-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 cursor-pointer">Palier B1 (Sitcoms & Docs)</button>
+                        <button onclick="filterNetflix('B2')" class="nf-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 cursor-pointer">Palier B2 (Séries & Débats)</button>
+                    </div>
+                </div>
+
+                <!-- Grille des recommandations Netflix -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="netflix-grid"></div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 6. ONGLET ATELIER D'ÉCRITURE & CORRECTEUR IA GEMINI                   -->
+        <!-- ===================================================================== -->
+        <section id="tab-view-writing" class="hidden space-y-6 animate-enter">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-violet-600">Mises en situation B2</span>
+                        <h2 class="text-lg font-extrabold text-slate-900">Choisis un scénario d'écriture</h2>
+                        <div class="space-y-2" id="writing-prompts-list"></div>
+                    </div>
+
+                    <div class="bg-slate-900 text-white rounded-2xl p-5 space-y-3">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Connecteurs logiques B2</h3>
+                        <div class="flex flex-wrap gap-1.5 text-xs">
+                            <button onclick="insertConnector('However, ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 font-mono cursor-pointer">However,</button>
+                            <button onclick="insertConnector('Furthermore, ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 font-mono cursor-pointer">Furthermore,</button>
+                            <button onclick="insertConnector('Although ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 font-mono cursor-pointer">Although</button>
+                            <button onclick="insertConnector('Despite ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 font-mono cursor-pointer">Despite</button>
+                            <button onclick="insertConnector('Nevertheless, ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 font-mono cursor-pointer">Nevertheless,</button>
+                            <button onclick="insertConnector('Consequently, ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 font-mono cursor-pointer">Consequently,</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8 space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+                        <div id="active-writing-brief" class="p-4 rounded-xl bg-violet-50/70 border border-violet-100 space-y-1"></div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-xs font-bold uppercase text-slate-400">Ta rédaction en anglais :</label>
+                                <span id="writing-word-count" class="text-xs font-bold text-slate-400">0 mots</span>
+                            </div>
+                            <textarea id="writing-editor" rows="6" oninput="updateWordCount()" placeholder="Écris ton texte en anglais ici..." class="w-full p-4 rounded-2xl border-2 border-slate-200 focus:border-violet-500 outline-none text-sm sm:text-base leading-relaxed text-slate-800"></textarea>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <button onclick="document.getElementById('writing-editor').value=''; updateWordCount();" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 cursor-pointer">
+                                Effacer
+                            </button>
+                            <button id="btn-run-ai-analysis" onclick="runFullAIWritingCorrection()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-sm shadow-md flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>Analyser et corriger mon texte (IA)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="writing-ai-report" class="hidden space-y-4 animate-enter"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 7. ONGLET RÉPÉTITION ESPACÉE (SRS) & CARNET D'ERREURS                 -->
+        <!-- ===================================================================== -->
+        <section id="tab-view-srs" class="hidden space-y-6 animate-enter">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Colonne gauche : Flashcards SRS -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Mémorisation long terme</span>
+                            <h2 class="text-xl font-extrabold text-slate-900">Flashcards à Répétition Espacée (SRS)</h2>
+                        </div>
+                        <span id="srs-due-counter" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">0 à revoir</span>
+                    </div>
+
+                    <div id="srs-card-arena" class="min-h-[260px] flex flex-col justify-center"></div>
+                </div>
+
+                <!-- Colonne droite : Carnet d'erreurs automatique -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600">Suivi ciblé</span>
+                            <h3 class="text-lg font-extrabold text-slate-900">Carnet d'erreurs automatique</h3>
+                        </div>
+                        <button onclick="clearErrorLog()" class="text-xs font-bold text-slate-400 hover:text-rose-600 cursor-pointer">Vider</button>
+                    </div>
+                    <p class="text-xs text-slate-500">
+                        Toutes tes erreurs commises dans les exercices s'enregistrent ici pour que tu puisses les retravailler.
+                    </p>
+                    <div id="error-log-list" class="space-y-2.5 max-h-[420px] overflow-y-auto"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODALE GUIDE D'INSTALLATION SUR TÉLÉPHONE (PWA iOS & ANDROID) -->
+    <div id="install-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5 animate-enter">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900">Installer sur ton téléphone</h3>
+                </div>
+                <button onclick="closeInstallModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Cette application est conçue au format <strong>Progressive Web App (PWA)</strong> : tu peux l'installer directement sur l'écran d'accueil de ton téléphone, sans passer par un store, avec une icône dédiée et un affichage plein écran.
+            </p>
+
+            <div class="space-y-3 text-xs">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                    <div class="font-extrabold text-slate-900 flex items-center gap-2">
+                        <i class="fa-brands fa-apple text-base"></i> Sur iPhone / iPad (Safari)
+                    </div>
+                    <ol class="list-decimal list-inside text-slate-600 space-y-1">
+                        <li>Ouvre cette page dans <strong>Safari</strong>.</li>
+                        <li>Appuie sur le bouton <strong>Partager</strong> <i class="fa-solid fa-arrow-up-from-bracket text-indigo-600"></i> en bas de l'écran.</li>
+                        <li>Fais défiler et choisis <strong>« Sur l'écran d'accueil »</strong>, puis appuie sur <strong>Ajouter</strong>.</li>
+                    </ol>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                    <div class="font-extrabold text-slate-900 flex items-center gap-2">
+                        <i class="fa-brands fa-android text-emerald-600 text-base"></i> Sur Android (Google Chrome)
+                    </div>
+                    <ol class="list-decimal list-inside text-slate-600 space-y-1">
+                        <li>Ouvre cette page dans <strong>Chrome</strong>.</li>
+                        <li>Appuie sur le menu <strong>⋮</strong> en haut à droite.</li>
+                        <li>Sélectionne <strong>« Ajouter à l'écran d'accueil »</strong> ou <strong>« Installer l'application »</strong>.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="closeInstallModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm cursor-pointer">
+                    J'ai compris
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICATION -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-xs sm:text-sm font-semibold border border-slate-700">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toast-text">Notification</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =====================================================================
+         * 1. DONNÉES PÉDAGOGIQUES COMPLÈTES
+         * =====================================================================
+         */
+
+        // PIÈGES FRANCOPHONES QUOTIDIENS (ANTI-AUTOMATISME)
+        const DAILY_FRENCH_TRAPS = [
+            { level: "A2", wrong: "I am agree with you on this point.", right: ["I agree with you on this point"], exp: "En anglais, 'agree' est un verbe ordinaire, jamais un adjectif : on dit 'I agree' (et JAMAIS 'I am agree')." },
+            { level: "A2→B1", wrong: "I live in Brussels since three years.", right: ["I have lived in Brussels for three years", "I have been living in Brussels for three years"], exp: "Action commencée dans le passé qui continue + durée ('three years') = Present Perfect + 'for' (et non 'since')." },
+            { level: "B1", wrong: "She gave me a very good advice yesterday.", right: ["She gave me some very good advice yesterday", "She gave me a very good piece of advice yesterday"], exp: "'Advice' (conseil) et 'information' sont indénombrables en anglais : pas de 'a/an' ni de '-s' au pluriel." },
+            { level: "B1", wrong: "Despite it was raining, we went for a walk.", right: ["Although it was raining, we went for a walk", "Despite the rain, we went for a walk"], exp: "'Despite' est suivi d'un nom ou d'un verbe en -ing, jamais d'une proposition conjuguée (pour cela, utilise 'Although')." },
+            { level: "B1→B2", wrong: "I will call you as soon as I will arrive.", right: ["I will call you as soon as I arrive"], exp: "Jamais de 'will' après 'as soon as', 'when' ou 'if' dans une subordonnée de temps/condition : utilise le Present Simple." },
+            { level: "B2", wrong: "If I would have known, I would have helped you.", right: ["If I had known, I would have helped you"], exp: "Conditionnel Type 3 : la proposition en 'If' prend obligatoirement le Past Perfect ('had known'), jamais 'would have'." },
+            { level: "B2", wrong: "I look forward to see you next Monday.", right: ["I look forward to seeing you next Monday"], exp: "Dans 'look forward to', le 'to' est une préposition : il est donc suivi du gérondif (-ING) : 'seeing'." }
+        ];
+
+        // LES 12 TEMPS ANGLAIS (CHAQUE TEMPS : LEÇON + CONSTRUCTION + CHASSE À L'ERREUR)
+        const TENSES_DATA = [
+            {
+                id: 'present-simple', group: 'Présent', name: 'Present Simple', level: 'A1',
+                summary: 'Habitudes, routines, vérités générales et goûts.',
+                structure: { aff: 'Sujet + V (+ s/es à he/she/it)', neg: "Sujet + don't / doesn't + V", ques: 'Do / Does + Sujet + V ?' },
+                signals: ['always', 'usually', 'often', 'every day', 'on Mondays', 'never'],
+                trap: "N'oublie jamais le -s à he/she/it à l'affirmatif, et retire-le dès qu'il y a 'does' ou 'doesn't'.",
+                examples: [
+                    { en: "She works as an engineer in London.", fr: "Elle travaille comme ingénieure à Londres." },
+                    { en: "Does he usually take the train to work?", fr: "Prend-il habituellement le train pour aller travailler ?" }
+                ],
+                buildFr: "Elle ne boit jamais de café le soir.",
+                buildEn: ["She never drinks coffee in the evening", "She doesn't drink coffee in the evening"],
+                bugWrong: "My brother don't likes spicy food.",
+                bugRight: ["My brother doesn't like spicy food", "My brother does not like spicy food"],
+                bugExp: "Avec 'My brother' (he), l'auxiliaire négatif est 'doesn't' et le verbe perd son '-s'."
+            },
+            {
+                id: 'present-continuous', group: 'Présent', name: 'Present Continuous', level: 'A1',
+                summary: 'Action en cours au moment où l’on parle ou situation temporaire.',
+                structure: { aff: 'Sujet + am / is / are + V-ING', neg: "Sujet + am not / isn't / aren't + V-ING", ques: 'Am / Is / Are + Sujet + V-ING ?' },
+                signals: ['now', 'right now', 'at the moment', 'Look!', 'Listen!', 'currently'],
+                trap: "Les verbes d'état (know, want, like, believe, understand) ne se mettent pas à la forme en -ING.",
+                examples: [
+                    { en: "Listen! Someone is playing the piano upstairs.", fr: "Écoute ! Quelqu'un joue du piano à l'étage." },
+                    { en: "I am currently reading a fascinating novel.", fr: "Je lis actuellement un roman fascinant." }
+                ],
+                buildFr: "Que fais-tu en ce moment ?",
+                buildEn: ["What are you doing right now", "What are you doing at the moment", "What are you doing now"],
+                bugWrong: "I am knowing the answer to this question.",
+                bugRight: ["I know the answer to this question"],
+                bugExp: "'Know' est un verbe d'état : il s'utilise au Present Simple ('I know'), jamais au Present Continuous."
+            },
+            {
+                id: 'present-perfect-simple', group: 'Présent', name: 'Present Perfect Simple', level: 'A2-B1',
+                summary: 'Bilan présent, expérience de vie ou action passée liée au présent.',
+                structure: { aff: 'Sujet + have / has + Participe Passé', neg: "Sujet + haven't / hasn't + Participe Passé", ques: 'Have / Has + Sujet + Participe Passé ?' },
+                signals: ['ever', 'never', 'already', 'yet', 'just', 'since', 'for', 'so far'],
+                trap: "Jamais avec une date passée précise (yesterday, in 2019, ago) : utilise alors le Past Simple !",
+                examples: [
+                    { en: "I have already finished my report.", fr: "J'ai déjà terminé mon rapport." },
+                    { en: "Have you ever visited Scotland?", fr: "As-tu déjà visité l'Écosse ?" }
+                ],
+                buildFr: "Je n'ai pas encore vu ce film.",
+                buildEn: ["I haven't seen this film yet", "I haven't seen this movie yet", "I have not seen this movie yet"],
+                bugWrong: "I have visited Rome two years ago.",
+                bugRight: ["I visited Rome two years ago"],
+                bugExp: "'Two years ago' situe l'action dans un passé révolu : il faut donc le Past Simple ('visited')."
+            },
+            {
+                id: 'present-perfect-continuous', group: 'Présent', name: 'Present Perfect Continuous', level: 'B1-B2',
+                summary: 'Action commencée dans le passé qui dure encore, avec insistance sur la durée.',
+                structure: { aff: 'Sujet + have / has + been + V-ING', neg: "Sujet + haven't / hasn't + been + V-ING", ques: 'Have / Has + Sujet + been + V-ING ?' },
+                signals: ['for two hours', 'since morning', 'all day', 'How long...?', 'lately'],
+                trap: "En français on dit 'J'attends depuis 2h' (présent), mais en anglais : 'I have been waiting for two hours'.",
+                examples: [
+                    { en: "It has been raining since early this morning.", fr: "Il pleut depuis tôt ce matin." },
+                    { en: "How long have you been learning English?", fr: "Depuis combien de temps apprends-tu l'anglais ?" }
+                ],
+                buildFr: "Elle travaille ici depuis cinq ans.",
+                buildEn: ["She has been working here for five years", "She's been working here for five years"],
+                bugWrong: "We wait for the bus since forty minutes.",
+                bugRight: ["We have been waiting for the bus for forty minutes"],
+                bugExp: "Action qui dure jusqu'à maintenant = Present Perfect Continuous ('have been waiting') + 'for' devant une durée."
+            },
+            {
+                id: 'past-simple', group: 'Passé', name: 'Past Simple (Prétérit)', level: 'A2',
+                summary: 'Action terminée et datée dans le passé, sans lien avec le présent.',
+                structure: { aff: 'Sujet + V-ED (ou 2e col. irrégulière)', neg: "Sujet + didn't + Base verbale", ques: 'Did + Sujet + Base verbale ?' },
+                signals: ['yesterday', 'last week/year', 'two days ago', 'in 2018', 'when I was young'],
+                trap: "Après 'didn't' ou 'Did', le verbe redevient toujours infinitif sans 'to' (Did you go? et NON Did you went?).",
+                examples: [
+                    { en: "They bought their house three years ago.", fr: "Ils ont acheté leur maison il y a trois ans." },
+                    { en: "Did you enjoy the concert last night?", fr: "As-tu aimé le concert hier soir ?" }
+                ],
+                buildFr: "Pourquoi n'es-tu pas venu à la réunion hier ?",
+                buildEn: ["Why didn't you come to the meeting yesterday", "Why did you not come to the meeting yesterday"],
+                bugWrong: "Did she went to the office yesterday?",
+                bugRight: ["Did she go to the office yesterday"],
+                bugExp: "L'auxiliaire 'Did' porte déjà la marque du passé : le verbe principal reste à la base verbale ('go')."
+            },
+            {
+                id: 'past-continuous', group: 'Passé', name: 'Past Continuous', level: 'A2-B1',
+                summary: 'Action en cours de déroulement à un moment précis du passé (souvent interrompue).',
+                structure: { aff: 'Sujet + was / were + V-ING', neg: "Sujet + wasn't / weren't + V-ING", ques: 'Was / Were + Sujet + V-ING ?' },
+                signals: ['while', 'when', 'at 8 pm yesterday', 'all evening'],
+                trap: "L'action longue en arrière-plan est au Past Continuous (was sleeping) et l'événement soudain au Past Simple (rang).",
+                examples: [
+                    { en: "I was cooking dinner when the phone rang.", fr: "Je préparais le dîner quand le téléphone a sonné." },
+                    { en: "While she was studying, her brother was watching TV.", fr: "Pendant qu'elle étudiait, son frère regardait la télé." }
+                ],
+                buildFr: "Il pleuvait quand nous sommes sortis.",
+                buildEn: ["It was raining when we went out", "It was raining when we left"],
+                bugWrong: "When I arrived, everyone were dancing.",
+                bugRight: ["When I arrived, everyone was dancing"],
+                bugExp: "'Everyone' (tout le monde) est grammaticalement singulier en anglais : on utilise donc 'was' et non 'were'."
+            },
+            {
+                id: 'past-perfect-simple', group: 'Passé', name: 'Past Perfect Simple', level: 'B1',
+                summary: 'Le "passé dans le passé" : action survenue AVANT une autre action passée.',
+                structure: { aff: 'Sujet + had + Participe Passé', neg: "Sujet + hadn't + Participe Passé", ques: 'Had + Sujet + Participe Passé ?' },
+                signals: ['by the time', 'before', 'after', 'already', 'because'],
+                trap: "L'action la plus ancienne prend 'had + participe passé', l'action plus récente prend le Past Simple.",
+                examples: [
+                    { en: "When we arrived at the station, the train had already left.", fr: "Quand nous sommes arrivés à la gare, le train était déjà parti." },
+                    { en: "She was sad because she had lost her keys.", fr: "Elle était triste parce qu'elle avait perdu ses clés." }
+                ],
+                buildFr: "J'ai réalisé que j'avais oublié mon portefeuille.",
+                buildEn: ["I realized that I had forgotten my wallet", "I realized I had forgotten my wallet", "I realised I had forgotten my wallet"],
+                bugWrong: "When we arrived at the cinema, the movie already started.",
+                bugRight: ["When we arrived at the cinema, the movie had already started"],
+                bugExp: "Le film a commencé AVANT notre arrivée : il faut le Past Perfect ('had already started')."
+            },
+            {
+                id: 'past-perfect-continuous', group: 'Passé', name: 'Past Perfect Continuous', level: 'B2',
+                summary: 'Action continue qui durait depuis un certain temps avant un moment du passé.',
+                structure: { aff: 'Sujet + had + been + V-ING', neg: "Sujet + hadn't + been + V-ING", ques: 'Had + Sujet + been + V-ING ?' },
+                signals: ['for hours before...', 'since', 'all morning when...', 'by the time'],
+                trap: "Il explique souvent une cause physique dans le passé (fatigue, sol mouillé, yeux rouges).",
+                examples: [
+                    { en: "He was tired because he had been working all night.", fr: "Il était fatigué parce qu'il avait travaillé toute la nuit." },
+                    { en: "The ground was wet; it had been raining.", fr: "Le sol était mouillé ; il avait plu." }
+                ],
+                buildFr: "Nous attendions depuis une heure quand le médecin est arrivé.",
+                buildEn: ["We had been waiting for an hour when the doctor arrived", "We'd been waiting for an hour when the doctor arrived"],
+                bugWrong: "She was exhausted because she was running for two hours.",
+                bugRight: ["She was exhausted because she had been running for two hours"],
+                bugExp: "Pour exprimer la durée d'une action antérieure à un état passé, on utilise le Past Perfect Continuous."
+            },
+            {
+                id: 'future-will', group: 'Futur', name: 'Future Simple (Will)', level: 'A2',
+                summary: 'Décision spontanée prise sur le moment, prédiction, promesse ou offre d’aide.',
+                structure: { aff: 'Sujet + will + Base verbale', neg: "Sujet + won't + Base verbale", ques: 'Will + Sujet + Base verbale ?' },
+                signals: ['I think', 'probably', 'tomorrow', 'I promise', "don't worry"],
+                trap: "N'utilise JAMAIS 'will' après 'when', 'as soon as' ou 'if' dans une subordonnée de temps/condition.",
+                examples: [
+                    { en: "The phone is ringing. — I'll answer it!", fr: "Le téléphone sonne. — Je vais répondre ! (spontané)" },
+                    { en: "I won't tell anyone your secret, I promise.", fr: "Je ne dirai ton secret à personne, promis." }
+                ],
+                buildFr: "Je t'appellerai dès que j'arriverai.",
+                buildEn: ["I will call you as soon as I arrive", "I'll call you as soon as I arrive"],
+                bugWrong: "Don't worry, I am going to help you carry those heavy bags right now.",
+                bugRight: ["Don't worry, I will help you carry those heavy bags right now", "Don't worry, I'll help you carry those heavy bags right now"],
+                bugExp: "Pour une offre d'aide spontanée au moment où l'on parle, on utilise 'will' ('I'll help you')."
+            },
+            {
+                id: 'future-going-to', group: 'Futur', name: 'Futur avec Be Going To', level: 'A2',
+                summary: 'Intention déjà réfléchie avant de parler ou prédiction basée sur un indice visible.',
+                structure: { aff: 'Sujet + am/is/are + going to + V', neg: "Sujet + am not/isn't/aren't + going to + V", ques: 'Am/Is/Are + Sujet + going to + V ?' },
+                signals: ['Look at those clouds!', 'next weekend', 'have decided to'],
+                trap: "Différence avec 'will' : la décision a déjà été prise AVANT la conversation.",
+                examples: [
+                    { en: "Look at those dark clouds! It is going to rain.", fr: "Regarde ces nuages noirs ! Il va pleuvoir." },
+                    { en: "We are going to move to Lyon next September.", fr: "Nous allons déménager à Lyon en septembre prochain." }
+                ],
+                buildFr: "Nous allons acheter une nouvelle voiture le mois prochain.",
+                buildEn: ["We are going to buy a new car next month", "We're going to buy a new car next month"],
+                bugWrong: "Watch out! That glass is on the edge, it will fall!",
+                bugRight: ["Watch out! That glass is on the edge, it is going to fall", "Watch out! That glass is on the edge, it's going to fall"],
+                bugExp: "Prédiction fondée sur une preuve visuelle immédiate → 'is going to fall'."
+            },
+            {
+                id: 'future-continuous', group: 'Futur', name: 'Future Continuous', level: 'B2',
+                summary: 'Action qui sera en plein déroulement à un moment précis du futur.',
+                structure: { aff: 'Sujet + will + be + V-ING', neg: "Sujet + won't + be + V-ING", ques: 'Will + Sujet + be + V-ING ?' },
+                signals: ['this time tomorrow', 'at 9 pm tonight', 'in five years’ time'],
+                trap: "Idéal au niveau B2 pour demander poliment les projets de quelqu'un (Will you be using the car?).",
+                examples: [
+                    { en: "This time tomorrow, I will be flying to New York.", fr: "Demain à cette heure-ci, je serai en train de voler vers New York." },
+                    { en: "Don't call me at 8 pm, we will be having dinner.", fr: "Ne m'appelle pas à 20h, nous serons en train de dîner." }
+                ],
+                buildFr: "Demain à midi, je passerai mon examen d'anglais.",
+                buildEn: ["Tomorrow at noon, I will be taking my English exam", "Tomorrow at noon I will be taking my English exam"],
+                bugWrong: "This time next week, I will lie on a sunny beach.",
+                bugRight: ["This time next week, I will be lying on a sunny beach"],
+                bugExp: "'This time next week' désigne une action en cours à un instant futur → Future Continuous ('will be lying')."
+            },
+            {
+                id: 'future-perfect', group: 'Futur', name: 'Future Perfect', level: 'B2',
+                summary: 'Action qui sera déjà terminée avant une échéance précise dans le futur.',
+                structure: { aff: 'Sujet + will + have + Participe Passé', neg: "Sujet + won't + have + Participe Passé", ques: 'Will + Sujet + have + Participe Passé ?' },
+                signals: ['by Friday', 'by the end of the year', 'by the time you arrive'],
+                trap: "Le marqueur clé quasi systématique est 'BY' (d'ici à / avant telle date).",
+                examples: [
+                    { en: "By next Friday, I will have finished this project.", fr: "D'ici vendredi prochain, j'aurai terminé ce projet." },
+                    { en: "Will you have graduated by the end of June?", fr: "Auras-tu obtenu ton diplôme d'ici fin juin ?" }
+                ],
+                buildFr: "D'ici la fin de l'année, j'aurai appris mille nouveaux mots.",
+                buildEn: ["By the end of the year, I will have learned a thousand new words", "By the end of the year I will have learned one thousand new words"],
+                bugWrong: "By 2030, scientists will find a cure.",
+                bugRight: ["By 2030, scientists will have found a cure"],
+                bugExp: "'By + date future' exprime un bilan achevé avant cette échéance → Future Perfect ('will have found')."
+            }
+        ];
+
+        // DÉFI FINAL : TOUS LES TEMPS MÉLANGÉS (10 QUESTIONS)
+        const MIXED_TENSES_CHALLENGE = [
+            { tenseName: "Present Perfect Continuous", prompt: "My eyes are red because I ______ (work) on my computer since 7 am.", answers: ["have been working", "'ve been working"], explanation: "Action commencée à 7h qui dure encore avec effet visible → Present Perfect Continuous." },
+            { tenseName: "Past Perfect Simple", prompt: "When Sarah opened the fridge, she saw that someone ______ (eat) her cake.", answers: ["had eaten", "'d eaten"], explanation: "Action antérieure à une autre action passée → Past Perfect Simple." },
+            { tenseName: "Future Perfect", prompt: "By next month, they ______ (build) the new bridge.", answers: ["will have built", "'ll have built"], explanation: "'By + échéance future' → Future Perfect." },
+            { tenseName: "Past Continuous & Past Simple", prompt: "While I ______ (walk) home, I ______ (meet) an old friend. (sépare par une virgule)", answers: ["was walking, met", "was walking , met"], explanation: "Action longue en cours ('was walking') interrompue par une action brève ('met')." },
+            { tenseName: "Future Simple (Will)", prompt: "I'm sure she ______ (pass) her B2 exam easily.", answers: ["will pass", "'ll pass"], explanation: "Prédiction introduite par 'I'm sure' → Future Simple." },
+            { tenseName: "Present Simple", prompt: "The museum ______ (not / open) on Mondays.", answers: ["does not open", "doesn't open"], explanation: "Horaire habituel au singulier → Present Simple négatif." },
+            { tenseName: "Future Continuous", prompt: "Don't visit us at 3 pm tomorrow, we ______ (travel) to Paris.", answers: ["will be travelling", "will be traveling", "'ll be travelling", "'ll be traveling"], explanation: "Action en cours à un instant futur précis → Future Continuous." },
+            { tenseName: "Present Perfect Simple", prompt: "This is the best book I ______ (ever / read).", answers: ["have ever read", "'ve ever read"], explanation: "Superlatif + 'ever' → Present Perfect Simple." },
+            { tenseName: "Past Perfect Continuous", prompt: "We ______ (look) for our dog for two hours when we finally found him.", answers: ["had been looking", "'d been looking"], explanation: "Durée continue antérieure à un moment passé → Past Perfect Continuous." },
+            { tenseName: "Be Going To", prompt: "Look at that cyclist! He is riding too fast, he ______ (crash)!", answers: ["is going to crash", "'s going to crash"], explanation: "Prédiction immédiate sur indice visuel → Be going to." }
+        ];
+
+        // GRAMMAIRE COMPLÈTE A1 → C2 (65 CHAPITRES EXACTEMENT)
+        const GRAMMAR_LEVELS_META = {
+            A1: { badge: "Débutant", recommended: false, goal: "Construire des phrases simples au présent, se présenter et parler de son quotidien." },
+            A2: { badge: "Élémentaire • Départ", recommended: true, goal: "Parler du passé et du futur, comparer et exprimer des quantités." },
+            B1: { badge: "Intermédiaire • Tremplin", recommended: true, goal: "Relier des idées complexes, maîtriser les subtilités temporelles et exprimer des hypothèses." },
+            B2: { badge: "Intermédiaire Avancé • Objectif", recommended: true, goal: "Maîtriser les temps composés, les structures idiomatiques et les nuances de sens." },
+            C1: { badge: "Avancé • Bonus", recommended: false, goal: "S'exprimer avec élégance, emphase et précision à l'oral comme à l'écrit." },
+            C2: { badge: "Maîtrise • Bonus", recommended: false, goal: "Atteindre un niveau proche du natif, maîtriser les registres et les exceptions." }
+        };
+
+        const RAW_GRAMMAR_SYLLABUS = {
+            A1: [
+                { t: "1. L'alphabet, la prononciation et les nombres", r: "Les nombres cardinaux comptent (one, two) et les ordinaux classent (first 1st, second 2nd, third 3rd).", f: "Dates : May 1st (the first of May) • Dizaines : twenty-one", ex: "Today is the twenty-second of October.", writeFr: "C'est mon premier jour ici.", writeEn: ["It is my first day here", "It's my first day here"], bugWrong: "Today is the twenty-two of May.", bugRight: ["Today is the twenty-second of May"] },
+                { t: "2. Les pronoms personnels sujets & le verbe To Be", r: "Pronoms : I, you, he, she, it, we, they. To Be : I am, you/we/they are, he/she/it is.", f: "I'm / You're / He's / She's / It's / We're / They're", ex: "They are very happy to be here.", writeFr: "Elle n'est pas fatiguée aujourd'hui.", writeEn: ["She is not tired today", "She isn't tired today"], bugWrong: "My parents is in London.", bugRight: ["My parents are in London"] },
+                { t: "3. Les articles (a / an, the, Ø) et les pluriels", r: "'A' devant un son consonne, 'an' devant un son voyelle (an apple, an hour). Pas d'article pour les généralités au pluriel.", f: "man→men, woman→women, child→children, person→people", ex: "I eat an apple every morning.", writeFr: "Les enfants aiment les chiens.", writeEn: ["Children like dogs"], bugWrong: "He is an university student.", bugRight: ["He is a university student"] },
+                { t: "4. Les démonstratifs & There is / There are", r: "Proche : this / these. Éloigné : that / those. 'There is' + singulier, 'There are' + pluriel.", f: "There is a cat. / There are two cats.", ex: "There are many books on this table.", writeFr: "Il y a un problème ici.", writeEn: ["There is a problem here", "There's a problem here"], bugWrong: "There is three people in the room.", bugRight: ["There are three people in the room"] },
+                { t: "5. Les adjectifs possessifs et le génitif ('s)", r: "Possessifs : my, your, his, her, its, our, their. Génitif : Possesseur + 's + Objet possédé.", f: "Tom's car (la voiture de Tom)", ex: "This is my sister's phone.", writeFr: "C'est la voiture de mon frère.", writeEn: ["It is my brother's car", "It's my brother's car"], bugWrong: "It is the car of John.", bugRight: ["It is John's car", "It's John's car"] },
+                { t: "6. Le verbe Have got (possession et description)", r: "'Have got' exprime la possession et la description physique. Négation : haven't got / hasn't got.", f: "I've got blue eyes. / She's got a new laptop.", ex: "Have you got any brothers or sisters?", writeFr: "Je n'ai pas de voiture.", writeEn: ["I haven't got a car", "I don't have a car"], bugWrong: "She have got two sisters.", bugRight: ["She has got two sisters", "She's got two sisters"] },
+                { t: "7. Le Present Simple + auxiliaire do / does", r: "Habitudes et vérités générales. À he/she/it, ajoutez -s. Questions/négations avec do/does + base verbale.", f: "He works. / He doesn't work. / Does he work?", ex: "My train leaves at 8:30 every day.", writeFr: "Il ne parle pas espagnol.", writeEn: ["He doesn't speak Spanish", "He does not speak Spanish"], bugWrong: "Does she works here?", bugRight: ["Does she work here"] },
+                { t: "8. Les adverbes de fréquence et leur place", r: "Always, usually, often, sometimes, never. Placés AVANT le verbe principal, mais APRÈS le verbe 'be'.", f: "I always drink tea. / He is never late.", ex: "We usually go to the cinema on Fridays.", writeFr: "Je lis souvent le soir.", writeEn: ["I often read in the evening"], bugWrong: "She always is on time.", bugRight: ["She is always on time"] },
+                { t: "9. Les mots interrogatifs (WH- questions)", r: "What, Where, When, Who, Why, How, How many (dénombrable), How much (indénombrable).", f: "Mot interrogatif + Auxiliaire + Sujet + Verbe ?", ex: "How many languages do you speak?", writeFr: "Pourquoi étudies-tu l'anglais ?", writeEn: ["Why do you study English", "Why are you studying English"], bugWrong: "Where you live?", bugRight: ["Where do you live"] },
+                { t: "10. Le modal Can / Can't (capacité & permission)", r: "'Can' est invariable et suivi de la base verbale sans 'to'.", f: "I can swim. / Can I open the window?", ex: "She can play the guitar very well.", writeFr: "Je ne peux pas venir demain.", writeEn: ["I can't come tomorrow", "I cannot come tomorrow"], bugWrong: "He cans speak three languages.", bugRight: ["He can speak three languages"] },
+                { t: "11. L'impératif et les pronoms compléments", r: "Impératif : Base verbale sans sujet (Come here!). Pronoms compléments : me, you, him, her, it, us, them.", f: "Call me later! / Look at them.", ex: "Don't forget to send me the document.", writeFr: "Aide-nous s'il te plaît !", writeEn: ["Help us please", "Please help us"], bugWrong: "Listen to I!", bugRight: ["Listen to me"] },
+                { t: "12. Present Continuous vs Present Simple", r: "Present Simple = habitude. Present Continuous (be + V-ing) = action en cours maintenant.", f: "I work every day, but today I am resting.", ex: "Look! It is snowing outside.", writeFr: "Elle écoute de la musique en ce moment.", writeEn: ["She is listening to music right now", "She's listening to music right now"], bugWrong: "Look! It snows outside right now.", bugRight: ["Look! It is snowing outside right now", "Look! It's snowing outside right now"] },
+                { t: "13. Les prépositions de lieu et de temps de base", r: "Temps : in (mois/année), on (jour), at (heure). Lieu : in, on, at, under, next to, behind.", f: "at 5 pm • on Monday • in July", ex: "The cat is hiding under the bed.", writeFr: "Le livre est sur la table.", writeEn: ["The book is on the table"], bugWrong: "The meeting is in Monday at 9 am.", bugRight: ["The meeting is on Monday at 9 am"] }
+            ],
+            A2: [
+                { t: "1. Les noms dénombrables et indénombrables", r: "Indénombrables : pas de pluriel ni de 'a/an' (water, information, advice, money, furniture).", f: "a piece of advice (et JAMAIS an advice)", ex: "She gave me some very useful information.", writeFr: "J'ai besoin d'informations.", writeEn: ["I need some information", "I need information"], bugWrong: "Can you give me an information?", bugRight: ["Can you give me some information", "Can you give me a piece of information"] },
+                { t: "2. Les quantifieurs (some, any, much, many, a lot of...)", r: "'Some' (affirmatif), 'any' (négatif/question). 'Many / a few' + pluriel. 'Much / a little' + indénombrable.", f: "How much time? / How many friends?", ex: "We don't have much time left.", writeFr: "As-tu des questions ?", writeEn: ["Do you have any questions", "Have you got any questions"], bugWrong: "I don't have many money.", bugRight: ["I don't have much money"] },
+                { t: "3. Le Past Simple de Be (was / were) & There was/were", r: "I/he/she/it was. You/we/they were. Pas d'auxiliaire 'did' avec Be.", f: "There was a storm. / Were you at home?", ex: "They were exhausted after the long flight.", writeFr: "Nous n'étions pas à Paris hier.", writeEn: ["We weren't in Paris yesterday", "We were not in Paris yesterday"], bugWrong: "We didn't were at home.", bugRight: ["We weren't at home", "We were not at home"] },
+                { t: "4. Le Past Simple des verbes réguliers (-ed) + did", r: "Affirmatif : Base verbale + -ed. Négatif/Question : didn't / Did + Base verbale.", f: "Did you watch the film? — Yes, I watched it.", ex: "She studied architecture in Madrid.", writeFr: "As-tu visité le musée hier ?", writeEn: ["Did you visit the museum yesterday"], bugWrong: "Did you visited the museum?", bugRight: ["Did you visit the museum"] },
+                { t: "5. Le Past Simple des verbes irréguliers essentiels", r: "go→went, buy→bought, see→saw, take→took, make→made, come→came, think→thought, write→wrote.", f: "I went (aff.) vs I didn't go (nég.)", ex: "We saw a fantastic play at the theatre.", writeFr: "Ils ont écrit une lettre la semaine dernière.", writeEn: ["They wrote a letter last week"], bugWrong: "She buyed a new laptop yesterday.", bugRight: ["She bought a new laptop yesterday"] },
+                { t: "6. Les expressions de temps au passé (ago, last, for/during)", r: "'Ago' se place APRÈS la durée (two days ago). 'For' + durée, 'During' + nom.", f: "three years ago • during the holidays • for two weeks", ex: "I met him six months ago in London.", writeFr: "J'ai dormi pendant huit heures.", writeEn: ["I slept for eight hours"], bugWrong: "I arrived ago two hours.", bugRight: ["I arrived two hours ago"] },
+                { t: "7. Past Continuous vs Past Simple (when / while)", r: "Past Continuous (was/were + V-ing) pour l'action en cours interrompue par une action brève au Past Simple.", f: "I was reading when the lights went out.", ex: "While we were driving, it started to snow.", writeFr: "Elle cuisinait quand je suis arrivé.", writeEn: ["She was cooking when I arrived"], bugWrong: "I cooked when the phone rang.", bugRight: ["I was cooking when the phone rang"] },
+                { t: "8. Futur : Be going to & Present Continuous futur", r: "'Be going to' = intention ou évidence visible. 'Present Continuous' = rendez-vous fixé avec date/lieu.", f: "I'm meeting Paul at 6 pm. / I'm going to learn Spanish.", ex: "We are flying to Rome tomorrow morning.", writeFr: "Que vas-tu faire ce week-end ?", writeEn: ["What are you going to do this weekend", "What are you doing this weekend"], bugWrong: "She going to study law next year.", bugRight: ["She is going to study law next year", "She's going to study law next year"] },
+                { t: "9. Le futur avec Will (décisions spontanées & prédictions)", r: "'Will / won't' + base verbale : décision prise à l'instant, promesse ou prédiction.", f: "I'll help you! / It won't be easy.", ex: "I think the weather will improve tomorrow.", writeFr: "Je ne t'oublierai jamais.", writeEn: ["I will never forget you", "I'll never forget you"], bugWrong: "I will to call you tomorrow.", bugRight: ["I will call you tomorrow", "I'll call you tomorrow"] },
+                { t: "10. Les comparatifs et superlatifs", r: "Courts : -er than / the -est. Longs : more... than / the most... Irréguliers : good→better→the best, bad→worse→the worst.", f: "London is bigger than Lyon.", ex: "This exercise is much easier than the previous one.", writeFr: "C'est le meilleur restaurant de la ville.", writeEn: ["It is the best restaurant in the city", "It's the best restaurant in the city"], bugWrong: "This car is more good than mine.", bugRight: ["This car is better than mine"] },
+                { t: "11. Les adverbes de manière (-ly & irréguliers)", r: "Adjectif + -ly (quick→quickly). Irréguliers : good→well, fast→fast, hard→hard.", f: "She speaks English fluently. / He drives fast.", ex: "Please read the instructions very carefully.", writeFr: "Il parle très lentement.", writeEn: ["He speaks very slowly"], bugWrong: "She plays the piano very good.", bugRight: ["She plays the piano very well"] },
+                { t: "12. Les modaux de l'obligation et du conseil", r: "'Must / Have to' = obligation. 'Mustn't' = interdiction. 'Don't have to' = pas obligé. 'Should' = conseil.", f: "You don't have to pay (gratuit) ≠ You mustn't pay (interdit)", ex: "You should check your spelling before sending.", writeFr: "Tu devrais dormir davantage.", writeEn: ["You should sleep more"], bugWrong: "You mustn't come tomorrow, it's free.", bugRight: ["You don't have to come tomorrow, it's free"] },
+                { t: "13. Introduction au Present Perfect (ever, never, just, yet)", r: "Have/has + participe passé pour expériences sans date (ever/never) ou actions récentes (just, already, yet).", f: "Have you ever been to Japan? / I've just arrived.", ex: "She has never tried sushi before.", writeFr: "As-tu déjà visité Londres ?", writeEn: ["Have you ever visited London", "Have you ever been to London"], bugWrong: "Did you ever visit London?", bugRight: ["Have you ever visited London"] }
+            ],
+            B1: [
+                { t: "1. Present Perfect Simple vs Past Simple", r: "Past Simple = action datée et coupée du présent. Present Perfect = bilan présent ou période non terminée.", f: "I lost my keys yesterday. vs I have lost my keys.", ex: "Shakespeare wrote many plays, but I have only read two.", writeFr: "J'ai acheté ce téléphone il y a deux ans.", writeEn: ["I bought this phone two years ago"], bugWrong: "I have bought this phone two years ago.", bugRight: ["I bought this phone two years ago"] },
+                { t: "2. Le Present Perfect avec For et Since", r: "'For' + durée (for 3 years). 'Since' + point de départ précis (since 2019, since Monday).", f: "How long have you known her? — For ten years / Since 2016.", ex: "They have been married since 2015.", writeFr: "J'apprends l'anglais depuis trois ans.", writeEn: ["I have been learning English for three years", "I have learned English for three years"], bugWrong: "She has lived here since five years.", bugRight: ["She has lived here for five years"] },
+                { t: "3. Le Present Perfect Continuous", r: "Have/has been + V-ing : insiste sur la durée d'une activité en cours ou tout juste arrêtée.", f: "I've been painting the room.", ex: "How long have you been waiting for me?", writeFr: "Il court depuis une heure.", writeEn: ["He has been running for an hour", "He's been running for an hour"], bugWrong: "It is raining all day today.", bugRight: ["It has been raining all day today"] },
+                { t: "4. Used to vs Would vs Be/Get used to", r: "'Used to + V' = habitude passée révolue. 'Be used to + V-ing' = être habitué à. 'Get used to + V-ing' = s'habituer à.", f: "I used to smoke. / I am used to waking up early.", ex: "It took me a while to get used to driving on the left.", writeFr: "Je suis habitué à travailler seul.", writeEn: ["I am used to working alone", "I'm used to working alone"], bugWrong: "I am used to wake up early.", bugRight: ["I am used to waking up early"] },
+                { t: "5. Le Past Perfect Simple (Plus-que-parfait)", r: "Had + participe passé : action survenue avant une autre action déjà dans le passé.", f: "When I got home, someone had stolen my bike.", ex: "She couldn't enter because she had forgotten her badge.", writeFr: "Quand nous sommes arrivés, le train était déjà parti.", writeEn: ["When we arrived, the train had already left"], bugWrong: "She couldn't enter because she forgot her badge.", bugRight: ["She couldn't enter because she had forgotten her badge"] },
+                { t: "6. Les propositions relatives déterminatives", r: "'Who' (personnes), 'which' (choses), 'that' (personnes/choses), 'whose' (dont), 'where' (lieu).", f: "The woman who called you is my manager.", ex: "That's the hotel where we stayed last summer.", writeFr: "Le livre que je lis est passionnant.", writeEn: ["The book that I am reading is fascinating", "The book which I am reading is fascinating", "The book I am reading is fascinating"], bugWrong: "The woman which called you is my boss.", bugRight: ["The woman who called you is my boss", "The woman that called you is my boss"] },
+                { t: "7. Les modaux de probabilité et déduction au présent", r: "Certitude positive : must (95%). Possibilité : may / might / could (50%). Certitude négative : can't.", f: "He must be tired. / She can't be at home.", ex: "Take an umbrella, it might rain later.", writeFr: "Il ne peut pas avoir raison.", writeEn: ["He can't be right", "He cannot be right"], bugWrong: "He mustn't be at home, his car is gone.", bugRight: ["He can't be at home, his car is gone"] },
+                { t: "8. Les conditionnels Type 0, Type 1 et Type 2", r: "Type 0 : If + Present, Present. Type 1 : If + Present, will + V. Type 2 : If + Past Simple, would + V.", f: "If I won the lottery, I would travel the world.", ex: "Unless you hurry up, we will miss the flight.", writeFr: "Si j'avais plus de temps, j'apprendrais le japonais.", writeEn: ["If I had more time, I would learn Japanese"], bugWrong: "If I would have more time, I would travel.", bugRight: ["If I had more time, I would travel"] },
+                { t: "9. La voix passive aux temps simples", r: "Be (conjugué au temps voulu) + Participe Passé (+ by + agent).", f: "English is spoken here. / This bridge was built in 1890.", ex: "All the tickets were sold within two hours.", writeFr: "Cette maison a été construite par mon grand-père.", writeEn: ["This house was built by my grandfather"], bugWrong: "This bridge built in 1890.", bugRight: ["This bridge was built in 1890"] },
+                { t: "10. Le discours indirect (Reported Speech)", r: "Recul des temps d'un cran (Present → Past, Will → Would, Can → Could) et adaptation des pronoms.", f: "'I am tired' → He said (that) he was tired.", ex: "She asked me where I lived.", writeFr: "Elle m'a dit qu'elle était occupée.", writeEn: ["She told me that she was busy", "She told me she was busy"], bugWrong: "She said me that she was busy.", bugRight: ["She told me that she was busy", "She said that she was busy"] },
+                { t: "11. Gérondif (-ing) vs Infinitif (to + V)", r: "Suivis de -ING : enjoy, avoid, mind, finish, suggest. Suivis de TO + V : decide, hope, plan, promise, refuse.", f: "I enjoy reading. / She decided to leave.", ex: "Would you mind closing the door, please?", writeFr: "J'ai décidé de changer de travail.", writeEn: ["I decided to change jobs", "I decided to change my job"], bugWrong: "He suggested to go to the beach.", bugRight: ["He suggested going to the beach"] },
+                { t: "12. Les pronoms réfléchis et réciproques", r: "Réfléchis : myself, yourself, himself, herself, itself, ourselves, yourselves, themselves. Réciproque : each other.", f: "He hurt himself. / They love each other.", ex: "Make yourselves at home!", writeFr: "Nous nous aidons les uns les autres.", writeEn: ["We help each other", "We help one another"], bugWrong: "They looked at themselves (l'un l'autre).", bugRight: ["They looked at each other"] },
+                { t: "13. Les connecteurs logiques (cause, conséquence, opposition)", r: "Cause : because, since. Conséquence : so, therefore. Opposition : although (+ phrase), despite (+ nom/V-ing).", f: "Although it rained, we went out. = Despite the rain, we went out.", ex: "Despite being tired, he finished the marathon.", writeFr: "Malgré le mauvais temps, nous sommes sortis.", writeEn: ["Despite the bad weather, we went out", "In spite of the bad weather, we went out"], bugWrong: "Despite it was cold, we went out.", bugRight: ["Although it was cold, we went out", "Despite the cold, we went out"] },
+                { t: "14. Les Question Tags et réponses d'approbation", r: "Affirmation + tag négatif ; Négation + tag affirmatif. Approbation : So + aux + sujet / Neither + aux + sujet.", f: "You speak French, don't you? / I love jazz. — So do I.", ex: "She hasn't arrived yet, has she?", writeFr: "Tu aimes le café, n'est-ce pas ?", writeEn: ["You like coffee, don't you"], bugWrong: "She hasn't arrived yet, hasn't she?", bugRight: ["She hasn't arrived yet, has she"] }
+            ],
+            B2: [
+                { t: "1. Le Past Perfect Continuous", r: "Had been + V-ing : action qui durait depuis un certain temps avant un point de repère passé.", f: "They had been negotiating for months before signing.", ex: "His hands were dirty because he had been repairing his bike.", writeFr: "Il pleuvait depuis des heures quand nous sommes partis.", writeEn: ["It had been raining for hours when we left"], bugWrong: "They negotiated for months before they finally signed.", bugRight: ["They had been negotiating for months before they finally signed"] },
+                { t: "2. Future Continuous & Future Perfect", r: "Future Continuous (will be + V-ing) = action en cours dans le futur. Future Perfect (will have + PP) = achevée avant une date.", f: "By 2028, I will have graduated.", ex: "This time tomorrow, we will be flying over the Atlantic.", writeFr: "D'ici demain soir, j'aurai lu tout le livre.", writeEn: ["By tomorrow evening, I will have read the whole book", "By tomorrow night I will have read the entire book"], bugWrong: "By Friday, I will finish this report.", bugRight: ["By Friday, I will have finished this report"] },
+                { t: "3. Le Conditionnel Type 3 et les conditionnels mixtes", r: "Type 3 : If + Past Perfect, would have + PP. Mixte : If + Past Perfect, would + V (conséquence présente).", f: "If I had studied harder, I would have passed.", ex: "If we had taken a taxi, we wouldn't be late now.", writeFr: "Si tu m'avais appelé, je t'aurais aidé.", writeEn: ["If you had called me, I would have helped you"], bugWrong: "If I would have known, I would have come.", bugRight: ["If I had known, I would have come"] },
+                { t: "4. L'expression du souhait et du regret : I wish / If only", r: "Regret présent : I wish + Past Simple. Regret passé : I wish + Past Perfect. Agacement : I wish + would + V.", f: "I wish I spoke Chinese. / I wish I hadn't said that.", ex: "If only it would stop raining!", writeFr: "Je regrette de ne pas avoir accepté cette offre.", writeEn: ["I wish I had accepted that offer", "I wish I had accepted this offer"], bugWrong: "I wish I didn't say that yesterday.", bugRight: ["I wish I hadn't said that yesterday"] },
+                { t: "5. Les modaux au passé (should have, must have, might have...)", r: "Should have + PP = reproche/regret. Must have + PP = certitude passée. Can't have + PP = impossibilité passée.", f: "You should have told me! / He must have missed his train.", ex: "She can't have forgotten our meeting; she's so organized.", writeFr: "Tu aurais dû me prévenir plus tôt.", writeEn: ["You should have warned me earlier", "You should have told me earlier"], bugWrong: "You should warn me earlier yesterday!", bugRight: ["You should have warned me earlier yesterday"] },
+                { t: "6. Voix passive avancée & Causatif (have/get something done)", r: "Passif impersonnel : It is said that... Causatif (faire faire) : have + objet + participe passé.", f: "I had my hair cut yesterday.", ex: "The suspect is believed to have left the country.", writeFr: "Je dois faire réparer ma voiture.", writeEn: ["I need to have my car repaired", "I must have my car repaired"], bugWrong: "I must repair my car by a mechanic.", bugRight: ["I must have my car repaired"] },
+                { t: "7. Propositions relatives explicatives & participiales", r: "Explicatives : entre virgules, 'that' interdit (uniquement who/which). Participiales : V-ing ou PP.", f: "My brother, who lives in Tokyo, is visiting us.", ex: "The report written by Sarah was praised by the board.", writeFr: "L'homme qui parle au directeur est mon oncle.", writeEn: ["The man talking to the manager is my uncle"], bugWrong: "Paris, that is the capital of France, is beautiful.", bugRight: ["Paris, which is the capital of France, is beautiful"] },
+                { t: "8. Verbes changeant de sens selon -ing ou to + V", r: "Stop + V-ing (arrêter une habitude) vs Stop + to V (s'arrêter pour faire). Remember + V-ing (souvenir) vs to V (penser à).", f: "I stopped smoking. vs I stopped to buy water.", ex: "Please remember to lock the door when you leave.", writeFr: "N'oublie pas d'envoyer l'e-mail demain.", writeEn: ["Don't forget to send the email tomorrow", "Remember to send the email tomorrow"], bugWrong: "Please remember locking the door when you leave.", bugRight: ["Please remember to lock the door when you leave"] },
+                { t: "9. L'ordre des adjectifs cumulés & adjectifs -ed vs -ing", r: "Ordre : Opinion, Size, Age, Shape, Colour, Origin, Material. '-ed' = ressenti, '-ing' = cause.", f: "a lovely small old French wooden table", ex: "I was really surprised by the surprising news.", writeFr: "Ce film était vraiment ennuyeux, j'étais ennuyé.", writeEn: ["This movie was really boring, I was bored", "That film was really boring, I was bored"], bugWrong: "I was very boring during the lecture.", bugRight: ["I was very bored during the lecture"] },
+                { t: "10. Les comparaisons avancées (as...as, the more... the more)", r: "Égalité : as + adj + as. Progression : The + comparatif..., the + comparatif... Modificateurs : far / much + comparatif.", f: "The more you practice, the better you become.", ex: "This solution is far more effective than the old one.", writeFr: "Plus tu travailles, plus tu réussis.", writeEn: ["The harder you work, the more you succeed", "The more you work, the more you succeed"], bugWrong: "More you read, more you learn.", bugRight: ["The more you read, the more you learn"] },
+                { t: "11. Les Phrasal Verbs essentiels et leur séparation", r: "Avec un phrasal verb séparable (turn off, pick up), si le complément est un PRONOM, il se place au milieu.", f: "Turn off the light / Turn it off (JAMAIS Turn off it)", ex: "The meeting was put off until next Tuesday.", writeFr: "Peux-tu éteindre la lumière ? Éteins-la.", writeEn: ["Can you turn off the light? Turn it off", "Can you turn the light off? Turn it off"], bugWrong: "Can you pick up it please?", bugRight: ["Can you pick it up please"] },
+                { t: "12. Les déterminants distributifs (all, every, each, both, neither...)", r: "'Both' (les 2), 'Either' (l'un ou l'autre), 'Neither' (ni l'un ni l'autre + singulier), 'None' (aucun parmi 3+).", f: "Neither of the answers is correct.", ex: "Each student was given a personal password.", writeFr: "Aucun des deux candidats n'a réussi.", writeEn: ["Neither of the candidates succeeded", "Neither candidate succeeded"], bugWrong: "Neither of the two answers are correct.", bugRight: ["Neither of the two answers is correct"] }
+            ],
+            C1: [
+                { t: "1. L'inversion sujet-verbe après adverbes négatifs", r: "En tête de phrase pour l'emphase, un adverbe négatif entraîne l'inversion auxiliaire + sujet.", f: "Never have I seen such a view.", ex: "Hardly had we sat down when the fire alarm went off.", writeFr: "Jamais je n'ai vu un tel courage.", writeEn: ["Never have I seen such courage"], bugWrong: "Never I have seen such a view.", bugRight: ["Never have I seen such a view"] },
+                { t: "2. Les phrases clivées et l'emphase", r: "Mise en relief : 'It is/was + élément + that/who...' ou 'What + sujet + verbe + is...'.", f: "What I need right now is a holiday.", ex: "All I want is for everyone to be treated fairly.", writeFr: "Ce dont j'ai besoin, c'est de plus de temps.", writeEn: ["What I need is more time"], bugWrong: "That I need is more time.", bugRight: ["What I need is more time"] },
+                { t: "3. Le subjonctif anglais et 'lest'", r: "Après demand, insist, vital, essential : base verbale invariable sans 's' ni 'should'.", f: "It is vital that she be present.", ex: "They demanded that the manager resign immediately.", writeFr: "Il est essentiel qu'elle soit à l'heure.", writeEn: ["It is essential that she be on time", "It's essential that she be on time"], bugWrong: "They demanded that the manager resigns immediately.", bugRight: ["They demanded that the manager resign immediately"] },
+                { t: "4. Les conditionnels inversés (suppression de If)", r: "Style soutenu : on supprime 'if' et on inverse 'Had', 'Were' ou 'Should' avec le sujet.", f: "Had I known... / Were I you... / Should you need help...", ex: "Should you require further assistance, please contact us.", writeFr: "Si j'avais su, je serais venu.", writeEn: ["Had I known, I would have come"], bugWrong: "Would I have known, I would have come.", bugRight: ["Had I known, I would have come"] },
+                { t: "5. L'ellipse et la substitution (one/ones, so, do so)", r: "'So' remplace une proposition après think/hope, 'do so' remplace un groupe verbal.", f: "Will it rain? — I hope not / I think so.", ex: "I haven't read the report yet, though I intend to do so tonight.", writeFr: "Va-t-il réussir ? Je l'espère.", writeEn: ["Will he succeed? I hope so"], bugWrong: "Will it rain? I hope yes.", bugRight: ["Will it rain? I hope so"] },
+                { t: "6. Les nuances avancées des articles", r: "Absence d'article devant les noms abstraits généraux et institutions pour leur fonction première.", f: "He is in hospital (patient) vs went to the hospital (visiteur).", ex: "Society must find a balance between security and freedom.", writeFr: "La liberté est essentielle pour chacun.", writeEn: ["Freedom is essential for everyone"], bugWrong: "The freedom is essential for everyone.", bugRight: ["Freedom is essential for everyone"] },
+                { t: "7. Les structures participiales en tête de phrase", r: "V-ing ou Having + PP en début de phrase : le sujet implicite DOIT être celui de la principale.", f: "Having finished his speech, the president left.", ex: "Not knowing what to say, she remained silent.", writeFr: "Ayant terminé ses études, elle a voyagé en Asie.", writeEn: ["Having finished her studies, she travelled to Asia", "Having finished her studies, she traveled to Asia"], bugWrong: "Having finished work, the rain started.", bugRight: ["Having finished work, I walked home in the rain"] },
+                { t: "8. Nuances de modalité et politesse (would rather, had better)", r: "'Had better + V' (conseil pressant), 'Would rather + sujet + Past Simple' (préférence pour autrui).", f: "You had better leave now. / I'd rather you didn't smoke here.", ex: "We had better double-check the figures.", writeFr: "Tu ferais mieux de partir maintenant.", writeEn: ["You had better leave now", "You'd better leave now"], bugWrong: "I'd rather you don't smoke here.", bugRight: ["I'd rather you didn't smoke here"] }
+            ],
+            C2: [
+                { t: "1. Variations de registre (formel vs idiomatique courant)", r: "Registre académique (commence, ascertain, notwithstanding) vs courant (start, find out, despite).", f: "Notwithstanding the difficulties... = Despite the problems...", ex: "We must ascertain the root cause of the discrepancy.", writeFr: "Nous devons déterminer la cause de cette erreur.", writeEn: ["We must ascertain the cause of this error", "We need to determine the cause of this mistake"], bugWrong: "We must ascertain about the cause.", bugRight: ["We must ascertain the cause"] },
+                { t: "2. Les Phrasal Verbs à double particule", r: "Verbes composés inséparables à 3 mots : put up with, look forward to (+ V-ing), come up with.", f: "I can't put up with this noise anymore.", ex: "She came up with a brilliant solution.", writeFr: "Je ne peux plus tolérer ce comportement.", writeEn: ["I can no longer put up with this behaviour", "I can't put up with this behavior anymore"], bugWrong: "I can't put up this noise anymore.", bugRight: ["I can't put up with this noise anymore"] },
+                { t: "3. Les collocations grammaticales et prépositions fixes", r: "Associations figées : conducive to, oblivious to, indicative of, comply with.", f: "This environment is conducive to concentration.", ex: "All employees must comply with safety regulations.", writeFr: "Tous les membres doivent se conformer au règlement.", writeEn: ["All members must comply with the rules"], bugWrong: "You must comply to the rules.", bugRight: ["You must comply with the rules"] },
+                { t: "4. La ponctuation avancée (virgule d'Oxford, point-virgule)", r: "Le point-virgule relie deux indépendantes liées sans conjonction.", f: "The data was inconclusive; further research is warranted.", ex: "The data was inconclusive; further research is therefore warranted.", writeFr: "Le temps était mauvais ; néanmoins, nous avons continué.", writeEn: ["The weather was bad; nevertheless, we continued"], bugWrong: "The weather was bad, nevertheless we continued.", bugRight: ["The weather was bad; nevertheless, we continued"] },
+                { t: "5. Les structures idiomatiques figées", r: "Tournures soutenues : Be that as it may, Far be it from me to..., Suffice it to say...", f: "Be that as it may, we must meet the deadline.", ex: "Be that as it may, we still need to meet Friday's deadline.", writeFr: "Quoi qu'il en soit, nous devons prendre une décision.", writeEn: ["Be that as it may, we must make a decision"], bugWrong: "Be that as it might, we must act.", bugRight: ["Be that as it may, we must act"] }
+            ]
+        };
+
+        // VOCABULAIRE OXFORD 3000™
+        const OXFORD_3000_WORDS = [
+            { word: "achieve", pos: "v.", level: "A2", theme: "Travail & Carrière", defEn: "to succeed in reaching a particular goal", defFr: "atteindre, accomplir (un objectif)", example: "She worked hard to achieve her dream." },
+            { word: "afford", pos: "v.", level: "A2", theme: "Voyage & Quotidien", defEn: "to have enough money or time to buy or do something", defFr: "avoir les moyens de", example: "We can't afford to go abroad this year." },
+            { word: "confident", pos: "adj.", level: "A2", theme: "Émotions & Nuances", defEn: "feeling sure about your own ability", defFr: "confiant, sûr de soi", example: "I feel much more confident speaking English now." },
+            { word: "improve", pos: "v.", level: "A2", theme: "Travail & Carrière", defEn: "to become better than before", defFr: "améliorer, s'améliorer", example: "Reading every day is a great way to improve." },
+            { word: "recommend", pos: "v.", level: "A2", theme: "Voyage & Quotidien", defEn: "to tell somebody that something is good", defFr: "recommander, conseiller", example: "Can you recommend a good restaurant nearby?" },
+            { word: "accurate", pos: "adj.", level: "B1", theme: "Travail & Carrière", defEn: "correct and true in every detail", defFr: "précis, exact", example: "Make sure your figures are completely accurate." },
+            { word: "approach", pos: "n. / v.", level: "B1", theme: "Travail & Carrière", defEn: "a way of dealing with somebody or something", defFr: "approche, méthode / s'approcher", example: "We need a fresh approach to solve this issue." },
+            { word: "aware", pos: "adj.", level: "B1", theme: "Société & Opinions", defEn: "knowing or realizing something", defFr: "conscient (de), au courant", example: "Are you aware of the risks involved?" },
+            { word: "despite", pos: "prep.", level: "B1", theme: "Verbes & Connecteurs B2", defEn: "without being affected by something", defFr: "malgré, en dépit de", example: "Despite the rain, the concert went ahead." },
+            { word: "encourage", pos: "v.", level: "B1", theme: "Émotions & Nuances", defEn: "to give somebody support, courage or hope", defFr: "encourager, inciter", example: "My parents always encouraged me to read." },
+            { word: "opportunity", pos: "n.", level: "B1", theme: "Travail & Carrière", defEn: "a time when a situation makes it possible to do something", defFr: "occasion, opportunité", example: "Working in London was a wonderful opportunity." },
+            { word: "reliable", pos: "adj.", level: "B1", theme: "Émotions & Nuances", defEn: "that can be trusted to do something well", defFr: "fiable, digne de confiance", example: "Public transport here is clean and reliable." },
+            { word: "acknowledge", pos: "v.", level: "B2", theme: "Société & Opinions", defEn: "to accept that something is true or exists", defFr: "reconnaître, admettre", example: "They finally acknowledged that the software had a flaw." },
+            { word: "assess", pos: "v.", level: "B2", theme: "Travail & Carrière", defEn: "to make a judgement about nature or quality", defFr: "évaluer, estimer", example: "Tests are used to assess students' progress." },
+            { word: "consequence", pos: "n.", level: "B2", theme: "Verbes & Connecteurs B2", defEn: "a result of something that has happened", defFr: "conséquence, répercussion", example: "Climate change has serious consequences." },
+            { word: "crucial", pos: "adj.", level: "B2", theme: "Verbes & Connecteurs B2", defEn: "extremely important", defFr: "crucial, déterminant", example: "Early diagnosis is crucial for treatment." },
+            { word: "enhance", pos: "v.", level: "B2", theme: "Travail & Carrière", defEn: "to increase or further improve quality or value", defFr: "renforcer, améliorer, valoriser", example: "Learning English can enhance your career." },
+            { word: "nevertheless", pos: "adv.", level: "B2", theme: "Verbes & Connecteurs B2", defEn: "despite something that has just been mentioned", defFr: "néanmoins, toutefois", example: "The task was hard; nevertheless, we succeeded." },
+            { word: "overcome", pos: "v.", level: "B2", theme: "Émotions & Nuances", defEn: "to succeed in dealing with a problem", defFr: "surmonter, vaincre (un obstacle)", example: "She managed to overcome her fear of flying." },
+            { word: "reluctant", pos: "adj.", level: "B2", theme: "Émotions & Nuances", defEn: "hesitating before doing something", defFr: "réticent, peu disposé à", example: "Many people are reluctant to change their habits." },
+            { word: "sustainable", pos: "adj.", level: "B2", theme: "Société & Opinions", defEn: "causing little or no damage to the environment", defFr: "durable, viable", example: "Companies invest in sustainable energy." }
+        ];
+
+        const OXFORD_GRAMMAR_CONSTRAINTS = [
+            "Utilise le Present Perfect (have/has + participe passé)",
+            "Utilise un connecteur d'opposition (Although, However ou Despite)",
+            "Formule une phrase au Conditionnel (If + Present ou If + Past)",
+            "Utilise le Past Simple avec un marqueur de temps passé",
+            "Utilise un modal (should, must, might ou could)",
+            "Formule une phrase négative ou interrogative"
+        ];
+
+        // DIALOGUES AUDIO (COMPRÉHENSION ORALE)
+        const AUDIO_DIALOGUES = [
+            {
+                id: 'dial-1', level: 'A2→B1', title: 'Imprévu à la gare (Voyage)',
+                script: "Excuse me, I have been waiting on platform four for twenty minutes, and the train to Manchester hasn't arrived yet. — I'm sorry about that, madam. There was a technical issue earlier, so the train has been delayed by thirty minutes. If you are in a hurry, you can take the express bus outside the station.",
+                question: "Pourquoi le train est-il en retard et quelle solution est proposée ?",
+                options: [
+                    "Il est annulé à cause de la neige ; elle doit attendre demain.",
+                    "Il a 30 minutes de retard suite à un problème technique ; elle peut prendre un bus express.",
+                    "Elle s'est trompée de quai ; le train est déjà parti."
+                ],
+                correctIdx: 1
+            },
+            {
+                id: 'dial-2', level: 'B1→B2', title: 'Entretien d’embauche & Objectifs',
+                script: "What would you say is your greatest strength? — I believe I am very reliable and adaptable. In my previous job, we had to switch to remote work overnight. Although it was challenging at first, I quickly learned new digital tools to enhance our team's communication.",
+                question: "Comment le candidat a-t-il surmonté le passage soudain au télétravail ?",
+                options: [
+                    "Il a changé d'entreprise immédiatement.",
+                    "Il a appris rapidement de nouveaux outils numériques pour améliorer la communication d'équipe.",
+                    "Il a demandé à travailler uniquement au bureau."
+                ],
+                correctIdx: 1
+            },
+            {
+                id: 'dial-3', level: 'B2', title: 'Débat sur l’environnement & l’entreprise',
+                script: "Many companies are still reluctant to adopt sustainable practices because of the initial cost. — That's true, yet ignoring climate change will have far worse consequences in the long run. Had we invested in green energy twenty years ago, we wouldn't be facing such an urgent crisis today.",
+                question: "Quel argument principal défend le second interlocuteur ?",
+                options: [
+                    "Les énergies vertes sont toujours trop chères pour les entreprises.",
+                    "Ignorer le changement climatique aura des conséquences bien pires à long terme, et on aurait dû investir il y a 20 ans.",
+                    "La crise énergétique est déjà résolue."
+                ],
+                correctIdx: 1
+            }
+        ];
+
+        // STUDIO DE PRONONCIATION (PHRASES CIBLÉES)
+        const PRONUNCIATION_DRILLS = [
+            { focus: "Le son TH (/θ/ et /ð/)", phrase: "I think that this weather is healthier than yesterday.", tip: "Place le bout de la langue légèrement entre les dents pour 'think', 'that', 'this', 'weather', 'healthier'." },
+            { focus: "Les terminaisons -ED (/t/, /d/, /ɪd/)", phrase: "She worked all day, played tennis, and decided to rest.", tip: "'Worked' finit par un son /t/, 'played' par /d/, et 'decided' ajoute une syllabe /ɪd/." },
+            { focus: "Fluidité & Contractions B2", phrase: "If I had known earlier, I would have helped you.", tip: "À l'oral naturel, 'would have' se contracte en 'would've' (/ˈwʊdəv/)." },
+            { focus: "Accent tonique B2 (Oxford 3000)", phrase: "It is crucial to acknowledge the consequences of our approach.", tip: "Accentue bien : CRU-cial, ac-KNOW-ledge, CON-se-quences, ap-PROACH." }
+        ];
+
+        // GUIDE NETFLIX RECOMMANDATIONS (A2 → B2)
+        const NETFLIX_SHOWS = [
+            { title: "Avatar: The Last Airbender", type: "Dessin animé", level: "A2", accent: "US clair", why: "Articulation exemplaire, vocabulaire du quotidien et de l'aventure, intrigue captivante qui donne envie d'enchaîner." },
+            { title: "Hilda", type: "Dessin animé", level: "A2", accent: "UK doux", why: "Idéal pour s'habituer à l'accent britannique moderne avec un débit calme et des structures simples." },
+            { title: "The Good Place", type: "Sitcom / Comédie", level: "B1", accent: "US standard", why: "Épisodes courts (22 min), humour intelligent, dialogues très clairs pour passer du niveau A2 au B1." },
+            { title: "Our Planet", type: "Documentaire", level: "B1", accent: "UK (D. Attenborough)", why: "La voix la plus claire du monde anglophone ! Parfait pour enrichir son vocabulaire Oxford 3000 sur la nature." },
+            { title: "The Crown", type: "Série Historique", level: "B2", accent: "UK soutenu", why: "Grammaire impeccable, registre formel et idiomatique indispensable pour viser un B2 solide." },
+            { title: "Black Mirror", type: "Anthologie / Débat", level: "B2", accent: "UK / US varié", why: "Chaque épisode est indépendant et aborde des thèmes de société parfaits pour l'expression écrite et orale B2." }
+        ];
+
+        // SUJETS D'ÉCRITURE IA
+        const WRITING_PROMPTS = [
+            { id: 'free', level: 'Libre (A2 → B2)', title: 'Expression 100% libre', desc: 'Écris ce que tu veux : raconte ta journée ou teste une structure grammaticale.', constraint: 'Aucune contrainte — l’IA détectera ton niveau et proposera une version B2.', starter: '' },
+            { id: 'email-pro', level: 'Mise en situation B1/B2', title: 'E-mail professionnel : Reporter une réunion', desc: 'Écris un court e-mail poli à un collègue pour reporter une réunion à jeudi et t’excuser.', constraint: 'Contrainte : Utilise "apologize for + V-ing", "postpone" ou "put off" et une formule de politesse.', starter: 'Dear Alex,\n\nI am writing to let you know that...' },
+            { id: 'remote-work', level: 'Argumentation B2', title: 'Débat : Le télétravail', desc: 'Donne ton opinion nuancée sur les avantages et inconvénients du travail à distance.', constraint: 'Contrainte : Utilise Although / Nevertheless et au moins 2 mots Oxford (enhance, reluctant, achieve).', starter: 'Although working from home offers great flexibility, ...' },
+            { id: 'regret-b2', level: 'Hypothèses B2', title: 'Un choix passé et ses conséquences', desc: 'Raconte une décision passée et explique ce qui se serait passé autrement.', constraint: 'Contrainte : Utilise le Conditionnel Type 3 (If I had...) ou "I wish + Past Perfect".', starter: 'Looking back, if I had known...' }
+        ];
+
+        /**
+         * =====================================================================
+         * 2. ÉTAT GLOBAL, LOCALSTORAGE, SRS & CARNET D'ERREURS
+         * =====================================================================
+         */
+        const STORAGE_KEY = 'englishmaster_pro_v2';
+
+        let state = {
+            xp: 0,
+            streak: 0,
+            masteredItems: [],
+            practicedOxford: [],
+            oralCompleted: [],
+            srsDeck: [], // { id, front, back, nextReview, interval }
+            errorLog: [], // { date, context, wrong, right, tip }
+            activeMainTab: 'dashboard',
+            dailyBugIdx: 0,
+            // Conjugaison
+            selectedTenseId: 'present-simple',
+            tenseSubTab: 'lesson',
+            tenseMode: 'build', // 'build' | 'bug'
+            mixedIdx: 0,
+            mixedScore: 0,
+            // Grammaire
+            selectedGrammarLevel: 'A2',
+            selectedGrammarIdx: 0,
+            // Oxford
+            oxfordLevelFilter: 'ALL',
+            oxfordThemeFilter: 'ALL',
+            oxfordPairMode: false,
+            oxfordCurrentTargets: [],
+            oxfordCurrentConstraint: '',
+            // Immersion
+            immersionSubTab: 'dialogues',
+            selectedDialogueId: 'dial-1',
+            pronunciationIdx: 0,
+            netflixFilter: 'ALL',
+            // Écriture IA
+            selectedWritingPromptId: 'email-pro',
+            // SRS
+            srsCurrentIdx: 0,
+            srsFlipped: false
+        };
+
+        function initDefaultSRSDeck() {
+            if (state.srsDeck.length === 0) {
+                state.srsDeck = [
+                    { id: 'srs-1', front: "acknowledge (v. B2)", back: "reconnaître, admettre — Ex: They acknowledged the error.", nextReview: Date.now(), interval: 1 },
+                    { id: 'srs-2', front: "nevertheless (adv. B2)", back: "néanmoins, toutefois — Ex: It was hard; nevertheless, we succeeded.", nextReview: Date.now(), interval: 1 },
+                    { id: 'srs-3', front: "Piège : 'J'attends depuis 2 heures'", back: "I have been waiting for two hours (et JAMAIS 'I wait since...')", nextReview: Date.now(), interval: 1 },
+                    { id: 'srs-4', front: "overcome (v. B2)", back: "surmonter, vaincre un obstacle — Ex: She overcame her fear.", nextReview: Date.now(), interval: 1 }
+                ];
+            }
+        }
+
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    state.xp = p.xp || 0;
+                    state.streak = p.streak || 0;
+                    state.masteredItems = p.masteredItems || [];
+                    state.practicedOxford = p.practicedOxford || [];
+                    state.oralCompleted = p.oralCompleted || [];
+                    state.srsDeck = p.srsDeck || [];
+                    state.errorLog = p.errorLog || [];
+                }
+            } catch (e) { console.warn(e); }
+            initDefaultSRSDeck();
+            refreshAllCounters();
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    xp: state.xp,
+                    streak: state.streak,
+                    masteredItems: state.masteredItems,
+                    practicedOxford: state.practicedOxford,
+                    oralCompleted: state.oralCompleted,
+                    srsDeck: state.srsDeck,
+                    errorLog: state.errorLog
+                }));
+            } catch (e) { console.warn(e); }
+            refreshAllCounters();
+        }
+
+        function addXP(points, itemId = null) {
+            state.xp += points;
+            state.streak += 1;
+            if (itemId && !state.masteredItems.includes(itemId)) {
+                state.masteredItems.push(itemId);
+            }
+            saveProgress();
+        }
+
+        function recordMistake(context, wrong, right, tip) {
+            state.streak = 0;
+            state.errorLog.unshift({
+                date: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }),
+                context, wrong, right, tip
+            });
+            if (state.errorLog.length > 40) state.errorLog.pop();
+
+            // Ajouter automatiquement une flashcard SRS de rattrapage
+            const srsId = `err-${Date.now()}`;
+            state.srsDeck.unshift({
+                id: srsId,
+                front: `Corrige (${context}) : "${wrong}"`,
+                back: `✅ ${right} — ${tip}`,
+                nextReview: Date.now(),
+                interval: 1
+            });
+            saveProgress();
+        }
+
+        function refreshAllCounters() {
+            document.getElementById('header-xp').textContent = state.xp;
+            document.getElementById('header-streak').textContent = state.streak;
+
+            const dueCount = state.srsDeck.filter(c => c.nextReview <= Date.now()).length;
+            document.getElementById('nav-srs-badge').textContent = dueCount;
+
+            const tensesDone = state.masteredItems.filter(id => id.startsWith('tense-')).length;
+            const gramDone = state.masteredItems.filter(id => id.startsWith('gram-')).length;
+            const oxDone = state.practicedOxford.length;
+            const oralDone = state.oralCompleted.length;
+
+            document.getElementById('dash-tenses-count').textContent = tensesDone;
+            document.getElementById('dash-grammar-count').textContent = gramDone;
+            document.getElementById('dash-oxford-count').textContent = oxDone;
+            document.getElementById('dash-oral-count').textContent = oralDone;
+
+            // Calcul jauge Cap B2
+            const rawPct = Math.min(100, Math.round(((tensesDone * 3) + (gramDone * 1) + (oxDone * 2) + (oralDone * 3) + (state.xp / 25))));
+            document.getElementById('dash-b2-percent').textContent = `${rawPct}%`;
+            document.getElementById('dash-b2-bar').style.width = `${Math.max(6, rawPct)}%`;
+
+            let estLevel = "A2 Élémentaire";
+            if (rawPct >= 80) estLevel = "B2 Opérationnel 🎉";
+            else if (rawPct >= 50) estLevel = "B1+ Intermédiaire Avancé";
+            else if (rawPct >= 25) estLevel = "B1 Intermédiaire";
+            document.getElementById('dash-level-label').innerHTML = `Niveau actuel estimé : <strong class="text-white">${estLevel}</strong>`;
+        }
+
+        function exportProgressJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(localStorage.getItem(STORAGE_KEY) || "{}");
+            const a = document.createElement('a');
+            a.setAttribute("href", dataStr);
+            a.setAttribute("download", `englishmaster-progression-${new Date().toISOString().slice(0,10)}.json`);
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast("Fichier de progression exporté !", "fa-download text-emerald-400");
+        }
+
+        function importProgressJSON(event) {
+            const fileInput = event.target;
+            const file = fileInput.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+                        throw new Error("Format invalide");
+                    }
+                    // Validation et fusion sécurisée des clés de progression
+                    const sanitized = {
+                        xp: typeof parsed.xp === 'number' ? parsed.xp : 0,
+                        streak: typeof parsed.streak === 'number' ? parsed.streak : 0,
+                        masteredItems: Array.isArray(parsed.masteredItems) ? parsed.masteredItems : [],
+                        practicedOxford: Array.isArray(parsed.practicedOxford) ? parsed.practicedOxford : [],
+                        oralCompleted: Array.isArray(parsed.oralCompleted) ? parsed.oralCompleted : [],
+                        srsDeck: Array.isArray(parsed.srsDeck) ? parsed.srsDeck : [],
+                        errorLog: Array.isArray(parsed.errorLog) ? parsed.errorLog : []
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
+                    loadProgress();
+                    renderAllViews();
+                    showToast("Progression importée et synchronisée !", "fa-circle-check text-emerald-400");
+                } catch (err) {
+                    showToast("Fichier de sauvegarde JSON invalide.", "fa-triangle-exclamation text-rose-400");
+                } finally {
+                    fileInput.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /**
+         * =====================================================================
+         * 3. UTILITAIRES AUDIO, NAVIGATION & NORMALISATION
+         * =====================================================================
+         */
+        function speakEnglish(text, btn = null, rate = 0.92) {
+            if (!('speechSynthesis' in window)) {
+                showToast("Synthèse vocale non supportée sur ce navigateur.", "fa-triangle-exclamation text-amber-400");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'en-US';
+            utter.rate = rate;
+            const voices = window.speechSynthesis.getVoices();
+            const enVoice = voices.find(v => v.lang.includes('en-GB') || v.lang.includes('en-US'));
+            if (enVoice) utter.voice = enVoice;
+
+            if (btn) {
+                btn.classList.add('scale-105', 'ring-2', 'ring-indigo-400');
+                utter.onend = () => btn.classList.remove('scale-105', 'ring-2', 'ring-indigo-400');
+            }
+            window.speechSynthesis.speak(utter);
+        }
+
+        let toastTimer;
+        function showToast(msg, icon = "fa-circle-check text-emerald-400") {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-text').textContent = msg;
+            document.getElementById('toast-icon').className = `fa-solid ${icon}`;
+            box.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add('translate-y-24', 'opacity-0'), 2800);
+        }
+
+        function normalizeEnglish(str) {
+            return str.toLowerCase().replace(/’/g, "'")
+                .replace(/\bi'm\b/g, "i am").replace(/\byou're\b/g, "you are").replace(/\bhe's\b/g, "he is")
+                .replace(/\bshe's\b/g, "she is").replace(/\bit's\b/g, "it is").replace(/\bwe're\b/g, "we are")
+                .replace(/\bthey're\b/g, "they are").replace(/\bdon't\b/g, "do not").replace(/\bdoesn't\b/g, "does not")
+                .replace(/\bdidn't\b/g, "did not").replace(/\bhaven't\b/g, "have not").replace(/\bhasn't\b/g, "has not")
+                .replace(/\bhadn't\b/g, "had not").replace(/\bwon't\b/g, "will not").replace(/\bcan't\b/g, "cannot")
+                .replace(/\bwouldn't\b/g, "would not").replace(/\bshouldn't\b/g, "should not").replace(/\bmustn't\b/g, "must not")
+                .replace(/\bisn't\b/g, "is not").replace(/\baren't\b/g, "are not").replace(/\bwasn't\b/g, "was not")
+                .replace(/\bweren't\b/g, "were not").replace(/\bi'll\b/g, "i will").replace(/\bwe'll\b/g, "we will")
+                .replace(/\bi've\b/g, "i have").replace(/\bi'd\b/g, "i would")
+                .replace(/[.,!?;:"']/g, '').replace(/\s+/g, ' ').trim();
+        }
+
+        function switchMainTab(tabId) {
+            state.activeMainTab = tabId;
+            const allTabs = ['dashboard', 'conjugation', 'grammar', 'vocabulary', 'immersion', 'writing', 'srs'];
+            allTabs.forEach(t => {
+                const view = document.getElementById(`tab-view-${t}`);
+                const btn = document.getElementById(`nav-${t}`);
+                if (t === tabId) {
+                    view.classList.remove('hidden');
+                    btn.className = "main-nav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-indigo-600 text-white shadow-xs cursor-pointer";
+                } else {
+                    view.classList.add('hidden');
+                    btn.className = "main-nav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-white hover:text-slate-900 cursor-pointer";
+                }
+            });
+            if (tabId === 'srs') renderSRSView();
+        }
+
+        function openInstallModal() { document.getElementById('install-modal').classList.remove('hidden'); }
+        function closeInstallModal() { document.getElementById('install-modal').classList.add('hidden'); }
+
+        /**
+         * =====================================================================
+         * 4. LOGIQUE TABLEAU DE BORD : CHASSE À L'ERREUR FRANCOPHONE
+         * =====================================================================
+         */
+        function renderDailyBug() {
+            const item = DAILY_FRENCH_TRAPS[state.dailyBugIdx];
+            document.getElementById('daily-bug-sentence').textContent = `❌ "${item.wrong}"`;
+            document.getElementById('daily-bug-level').textContent = item.level;
+            document.getElementById('daily-bug-input').value = '';
+            document.getElementById('daily-bug-feedback').classList.add('hidden');
+        }
+
+        function nextDailyBug() {
+            state.dailyBugIdx = (state.dailyBugIdx + 1) % DAILY_FRENCH_TRAPS.length;
+            renderDailyBug();
+        }
+
+        function checkDailyBug() {
+            const item = DAILY_FRENCH_TRAPS[state.dailyBugIdx];
+            const val = document.getElementById('daily-bug-input').value.trim();
+            if (!val) return;
+            const fb = document.getElementById('daily-bug-feedback');
+            const isOk = item.right.some(r => normalizeEnglish(r) === normalizeEnglish(val));
+
+            if (isOk) {
+                addXP(20);
+            } else {
+                recordMistake("Piège francophone", val, item.right[0], item.exp);
+            }
+
+            fb.classList.remove('hidden');
+            fb.className = `p-4 rounded-xl border-2 animate-enter ${isOk ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900'}`;
+            fb.innerHTML = `
+                <p class="font-extrabold text-sm">${isOk ? '🎯 Piège déjoué ! +20 XP' : '❌ Pas encore — ajouté à ton carnet d’erreurs'}</p>
+                <p class="text-xs sm:text-sm font-bold mt-1">Phrase correcte : <span class="underline">${item.right[0]}</span></p>
+                <p class="text-xs mt-1 opacity-90">${item.exp}</p>
+            `;
+        }
+
+        /**
+         * =====================================================================
+         * 5. LOGIQUE ONGLET 2 : CONJUGAISON (12 TEMPS + DÉFI FINAL MÉLANGÉ)
+         * =====================================================================
+         */
+        function renderConjugationSidebar() {
+            const container = document.getElementById('tenses-sidebar');
+            const groups = [
+                { name: 'Présent', icon: 'fa-sun', badge: 'bg-emerald-100 text-emerald-700' },
+                { name: 'Passé', icon: 'fa-clock-rotate-left', badge: 'bg-amber-100 text-amber-700' },
+                { name: 'Futur', icon: 'fa-forward', badge: 'bg-sky-100 text-sky-700' }
+            ];
+            container.innerHTML = groups.map(g => {
+                const items = TENSES_DATA.filter(t => t.group === g.name);
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+                        <div class="flex items-center justify-between mb-2 px-1">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                                <i class="fa-solid ${g.icon} text-indigo-500"></i> ${g.name}
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded ${g.badge}">4 temps</span>
+                        </div>
+                        <div class="space-y-1">
+                            ${items.map(t => {
+                                const active = t.id === state.selectedTenseId;
+                                const done = state.masteredItems.includes(`tense-${t.id}`);
+                                return `
+                                    <button onclick="selectTense('${t.id}')" class="w-full text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-between gap-2 cursor-pointer ${
+                                        active ? 'bg-indigo-600 text-white shadow-xs' : 'hover:bg-slate-100 text-slate-700'
+                                    }">
+                                        <span class="truncate">${t.name}</span>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <span class="text-[10px] px-1.5 py-0.5 rounded ${active ? 'bg-indigo-500 text-white' : 'bg-slate-200 text-slate-600'}">${t.level}</span>
+                                            ${done ? `<i class="fa-solid fa-circle-check ${active ? 'text-emerald-300' : 'text-emerald-500'}"></i>` : ''}
+                                        </div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectTense(id) {
+            document.getElementById('mixed-tenses-arena').classList.add('hidden');
+            document.getElementById('conjugation-workspace').classList.remove('hidden');
+            state.selectedTenseId = id;
+            state.tenseSubTab = 'lesson';
+            state.tenseMode = 'build';
+            renderConjugationSidebar();
+            renderTenseDetail();
+        }
+
+        function renderTenseDetail() {
+            const t = TENSES_DATA.find(x => x.id === state.selectedTenseId);
+            const panel = document.getElementById('tense-detail-panel');
+
+            const topHeader = `
+                <div class="p-5 border-b border-slate-100 bg-gradient-to-r from-white to-indigo-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[11px] font-extrabold">${t.group}</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-bold">Niveau ${t.level}</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900">${t.name}</h3>
+                        <p class="text-xs text-slate-500">${t.summary}</p>
+                    </div>
+                    <div class="flex bg-slate-100 p-1 rounded-xl shrink-0">
+                        <button onclick="state.tenseSubTab='lesson'; renderTenseDetail();" class="px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer ${state.tenseSubTab === 'lesson' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600'}">
+                            Mini-Leçon
+                        </button>
+                        <button onclick="state.tenseSubTab='practice'; renderTenseDetail();" class="px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer ${state.tenseSubTab === 'practice' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600'}">
+                            Exercices (2)
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            if (state.tenseSubTab === 'lesson') {
+                panel.innerHTML = topHeader + `
+                    <div class="p-5 sm:p-6 space-y-5 animate-enter">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                <span class="text-[10px] font-extrabold uppercase text-emerald-700">Affirmative (+)</span>
+                                <p class="font-mono text-xs font-bold text-slate-800 mt-1">${t.structure.aff}</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200">
+                                <span class="text-[10px] font-extrabold uppercase text-rose-700">Négative (-)</span>
+                                <p class="font-mono text-xs font-bold text-slate-800 mt-1">${t.structure.neg}</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200">
+                                <span class="text-[10px] font-extrabold uppercase text-sky-700">Interrogative (?)</span>
+                                <p class="font-mono text-xs font-bold text-slate-800 mt-1">${t.structure.ques}</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-[11px] font-extrabold uppercase text-slate-400 mb-2">Marqueurs temporels</h4>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${t.signals.map(s => `<span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">${s}</span>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900">
+                            <strong><i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1"></i>Piège francophone :</strong> ${t.trap}
+                        </div>
+
+                        <div class="space-y-2">
+                            ${t.examples.map(ex => `
+                                <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                                    <div>
+                                        <p class="font-bold text-slate-900 text-sm">${ex.en}</p>
+                                        <p class="text-xs text-slate-500">${ex.fr}</p>
+                                    </div>
+                                    <button onclick="speakEnglish('${ex.en.replace(/'/g, "\\'")}', this)" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-indigo-600 text-slate-600 hover:text-white flex items-center justify-center cursor-pointer">
+                                        <i class="fa-solid fa-volume-high text-xs"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button onclick="state.tenseSubTab='practice'; renderTenseDetail();" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm cursor-pointer">
+                                Passer aux exercices <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const isBuild = state.tenseMode === 'build';
+                panel.innerHTML = topHeader + `
+                    <div class="p-5 sm:p-6 space-y-5 animate-enter">
+                        <div class="flex gap-2">
+                            <button onclick="state.tenseMode='build'; renderTenseDetail();" class="px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${isBuild ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">
+                                1. Construction active
+                            </button>
+                            <button onclick="state.tenseMode='bug'; renderTenseDetail();" class="px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${!isBuild ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600'}">
+                                2. Chasse à l'erreur
+                            </button>
+                        </div>
+
+                        ${isBuild ? `
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                                <span class="text-[11px] font-extrabold uppercase text-indigo-600">Construis la phrase en anglais :</span>
+                                <p class="font-bold text-slate-900 text-base mt-1">🇫🇷 "${t.buildFr}"</p>
+                            </div>
+                        ` : `
+                            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+                                <span class="text-[11px] font-extrabold uppercase text-rose-600">Corrige l'erreur dans cette phrase :</span>
+                                <p class="font-mono font-bold text-rose-900 text-base mt-1">❌ "${t.bugWrong}"</p>
+                            </div>
+                        `}
+
+                        <input id="tense-ex-input" type="text" onkeydown="if(event.key==='Enter') checkTenseEx()" placeholder="Écris la phrase complète en anglais..." class="w-full p-3.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none text-sm sm:text-base font-semibold">
+
+                        <div class="flex justify-end">
+                            <button onclick="checkTenseEx()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm cursor-pointer">
+                                Vérifier
+                            </button>
+                        </div>
+                        <div id="tense-ex-fb" class="hidden"></div>
+                    </div>
+                `;
+            }
+        }
+
+        function checkTenseEx() {
+            const t = TENSES_DATA.find(x => x.id === state.selectedTenseId);
+            const val = document.getElementById('tense-ex-input').value.trim();
+            if (!val) return;
+            const fb = document.getElementById('tense-ex-fb');
+            const isBuild = state.tenseMode === 'build';
+            const expectedList = isBuild ? t.buildEn : t.bugRight;
+            const isOk = expectedList.some(ans => normalizeEnglish(ans) === normalizeEnglish(val));
+
+            if (isOk) {
+                addXP(20, `tense-${t.id}`);
+                renderConjugationSidebar();
+            } else {
+                recordMistake(t.name, val, expectedList[0], isBuild ? t.trap : t.bugExp);
+            }
+
+            fb.classList.remove('hidden');
+            fb.className = `p-4 rounded-xl border-2 animate-enter ${isOk ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900'}`;
+            fb.innerHTML = `
+                <p class="font-extrabold text-sm">${isOk ? '✅ Excellent ! +20 XP' : '❌ Erreur enregistrée dans ton carnet SRS'}</p>
+                <p class="text-xs sm:text-sm font-bold mt-1">Attendu : <span class="underline">${expectedList[0]}</span></p>
+                ${!isBuild ? `<p class="text-xs mt-1">${t.bugExp}</p>` : ''}
+            `;
+        }
+
+        // DÉFI FINAL TOUS TEMPS MÉLANGÉS
+        function startMixedTensesChallenge() {
+            state.mixedIdx = 0;
+            state.mixedScore = 0;
+            document.getElementById('conjugation-workspace').classList.add('hidden');
+            document.getElementById('mixed-tenses-arena').classList.remove('hidden');
+            renderMixedQuestion();
+        }
+
+        function renderMixedQuestion() {
+            const arena = document.getElementById('mixed-tenses-arena');
+            const total = MIXED_TENSES_CHALLENGE.length;
+            const q = MIXED_TENSES_CHALLENGE[state.mixedIdx];
+            arena.innerHTML = `
+                <div class="bg-gradient-to-r from-amber-500 to-orange-500 p-4 sm:p-5 text-slate-950 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-extrabold text-base sm:text-lg">🏆 DÉFI FINAL : TOUS LES TEMPS MÉLANGÉS</h3>
+                        <p class="text-xs font-bold opacity-85">Question ${state.mixedIdx + 1} / ${total}</p>
+                    </div>
+                    <button onclick="selectTense(state.selectedTenseId)" class="px-3 py-1.5 rounded-lg bg-slate-950/15 font-bold text-xs cursor-pointer">Quitter</button>
+                </div>
+                <div class="p-5 sm:p-7 max-w-3xl mx-auto space-y-4">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 font-bold text-base sm:text-lg text-slate-900">
+                        ${q.prompt}
+                    </div>
+                    <input id="mixed-in" type="text" onkeydown="if(event.key==='Enter') checkMixedQ()" placeholder="Écris uniquement la forme verbale conjuguée..." class="w-full p-4 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none font-bold text-base">
+                    <div class="flex justify-end">
+                        <button id="mixed-btn" onclick="checkMixedQ()" class="px-6 py-3 rounded-xl bg-slate-900 text-white font-bold text-sm cursor-pointer">Valider</button>
+                    </div>
+                    <div id="mixed-fb" class="hidden"></div>
+                </div>
+            `;
+        }
+
+        function checkMixedQ() {
+            const q = MIXED_TENSES_CHALLENGE[state.mixedIdx];
+            const btn = document.getElementById('mixed-btn');
+            if (btn.dataset.done === '1') {
+                if (state.mixedIdx < MIXED_TENSES_CHALLENGE.length - 1) {
+                    state.mixedIdx++;
+                    renderMixedQuestion();
+                } else {
+                    document.getElementById('mixed-tenses-arena').innerHTML = `
+                        <div class="p-8 text-center space-y-4">
+                            <div class="text-4xl">🏆</div>
+                            <h3 class="text-2xl font-extrabold">Score : ${state.mixedScore} / ${MIXED_TENSES_CHALLENGE.length}</h3>
+                            <button onclick="selectTense(state.selectedTenseId)" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm cursor-pointer">Retour aux 12 temps</button>
+                        </div>
+                    `;
+                }
+                return;
+            }
+            const val = document.getElementById('mixed-in').value.trim();
+            if (!val) return;
+            const isOk = q.answers.some(a => normalizeEnglish(a) === normalizeEnglish(val));
+            if (isOk) { state.mixedScore++; addXP(20); }
+            else { recordMistake(`Défi Temps (${q.tenseName})`, val, q.answers[0], q.explanation); }
+
+            const fb = document.getElementById('mixed-fb');
+            fb.classList.remove('hidden');
+            fb.className = `p-4 rounded-xl border-2 ${isOk ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900'}`;
+            fb.innerHTML = `<p class="font-extrabold text-sm">${isOk ? '🔥 Bravo ! +20 XP' : '❌ Temps attendu : ' + q.tenseName}</p><p class="text-xs font-bold mt-1">Réponse : ${q.answers[0]}</p><p class="text-xs mt-1">${q.explanation}</p>`;
+            btn.dataset.done = '1';
+            btn.textContent = "Suivant →";
+        }
+
+        /**
+         * =====================================================================
+         * 6. LOGIQUE ONGLET 3 : GRAMMAIRE A1 → C2 (65 CHAPITRES)
+         * =====================================================================
+         */
+        function renderGrammarLevelFilters() {
+            const container = document.getElementById('grammar-level-filters');
+            container.innerHTML = Object.keys(GRAMMAR_LEVELS_META).map(lvl => {
+                const meta = GRAMMAR_LEVELS_META[lvl];
+                const active = state.selectedGrammarLevel === lvl;
+                return `
+                    <button onclick="state.selectedGrammarLevel='${lvl}'; state.selectedGrammarIdx=0; renderGrammarLevelFilters(); renderGrammarChaptersList(); renderGrammarChapterContent();" class="px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1 cursor-pointer ${
+                        active ? 'bg-indigo-600 text-white' : meta.recommended ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-slate-100 text-slate-600'
+                    }">
+                        <span>${lvl}</span>
+                        ${meta.recommended ? '<i class="fa-solid fa-star text-[10px] text-amber-400"></i>' : ''}
+                    </button>
+                `;
+            }).join('');
+
+            const m = GRAMMAR_LEVELS_META[state.selectedGrammarLevel];
+            const count = RAW_GRAMMAR_SYLLABUS[state.selectedGrammarLevel].length;
+            document.getElementById('grammar-level-banner').innerHTML = `
+                <div><strong>Niveau ${state.selectedGrammarLevel} (${m.badge}) :</strong> ${m.goal}</div>
+                <span class="shrink-0 font-extrabold bg-white px-2.5 py-1 rounded-lg border border-indigo-100">${count} chapitres</span>
+            `;
+        }
+
+        function renderGrammarChaptersList() {
+            const list = document.getElementById('grammar-chapters-list');
+            const chapters = RAW_GRAMMAR_SYLLABUS[state.selectedGrammarLevel];
+            list.innerHTML = chapters.map((ch, idx) => {
+                const active = idx === state.selectedGrammarIdx;
+                const done = state.masteredItems.includes(`gram-${state.selectedGrammarLevel}-${idx}`);
+                return `
+                    <button onclick="state.selectedGrammarIdx=${idx}; renderGrammarChaptersList(); renderGrammarChapterContent();" class="w-full text-left p-3 rounded-xl text-xs font-bold flex items-center justify-between gap-2 cursor-pointer ${
+                        active ? 'bg-indigo-600 text-white' : 'hover:bg-slate-100 text-slate-700'
+                    }">
+                        <span class="line-clamp-2">${ch.t}</span>
+                        ${done ? `<i class="fa-solid fa-circle-check shrink-0 ${active ? 'text-emerald-300' : 'text-emerald-500'}"></i>` : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderGrammarChapterContent() {
+            const lvl = state.selectedGrammarLevel;
+            const idx = state.selectedGrammarIdx;
+            const ch = RAW_GRAMMAR_SYLLABUS[lvl][idx];
+            const panel = document.getElementById('grammar-chapter-content');
+
+            panel.innerHTML = `
+                <div class="p-5 border-b border-slate-100 bg-slate-50/60">
+                    <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[11px] font-extrabold">Niveau ${lvl} • Chapitre ${idx + 1}</span>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">${ch.t}</h3>
+                </div>
+                <div class="p-5 sm:p-6 space-y-5 animate-enter">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                        <p class="text-sm text-slate-700 leading-relaxed">${ch.r}</p>
+                        <div class="p-2.5 rounded-xl bg-white border border-indigo-100 font-mono text-xs font-bold text-indigo-800">${ch.f}</div>
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <p class="text-xs sm:text-sm font-bold text-slate-900">Exemple : <em>"${ch.ex}"</em></p>
+                            <button onclick="speakEnglish('${ch.ex.replace(/'/g, "\\'")}', this)" class="px-3 py-1.5 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer">
+                                <i class="fa-solid fa-volume-high mr-1"></i>Écouter
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Exercice 1 : Construction active -->
+                    <div class="space-y-2.5">
+                        <h4 class="text-xs font-extrabold uppercase text-indigo-600">1. Traduction & Construction active</h4>
+                        <p class="text-sm font-bold text-slate-900">🇫🇷 "${ch.writeFr}"</p>
+                        <div class="flex gap-2">
+                            <input id="gram-build-in" type="text" onkeydown="if(event.key==='Enter') checkGramBuild()" placeholder="Écris en anglais..." class="flex-1 p-3 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none text-sm font-semibold">
+                            <button onclick="checkGramBuild()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs cursor-pointer">Vérifier</button>
+                        </div>
+                        <div id="gram-build-fb" class="hidden text-xs font-bold p-3 rounded-xl"></div>
+                    </div>
+
+                    <!-- Exercice 2 : Chasse à l'erreur grammaticale -->
+                    <div class="pt-4 border-t border-slate-100 space-y-2.5">
+                        <h4 class="text-xs font-extrabold uppercase text-rose-600">2. Réflexion : Repère et corrige la faute</h4>
+                        <p class="font-mono text-xs sm:text-sm font-bold text-rose-800 bg-rose-50 p-3 rounded-xl border border-rose-200">❌ "${ch.bugWrong}"</p>
+                        <div class="flex gap-2">
+                            <input id="gram-bug-in" type="text" onkeydown="if(event.key==='Enter') checkGramBug()" placeholder="Réécris la phrase juste..." class="flex-1 p-3 rounded-xl border-2 border-slate-200 focus:border-rose-500 outline-none text-sm font-semibold">
+                            <button onclick="checkGramBug()" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs cursor-pointer">Corriger</button>
+                        </div>
+                        <div id="gram-bug-fb" class="hidden text-xs font-bold p-3 rounded-xl"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkGramBuild() {
+            const lvl = state.selectedGrammarLevel, idx = state.selectedGrammarIdx;
+            const ch = RAW_GRAMMAR_SYLLABUS[lvl][idx];
+            const val = document.getElementById('gram-build-in').value.trim();
+            if (!val) return;
+            const fb = document.getElementById('gram-build-fb');
+            const isOk = ch.writeEn.some(a => normalizeEnglish(a) === normalizeEnglish(val));
+            if (isOk) { addXP(15, `gram-${lvl}-${idx}`); renderGrammarChaptersList(); }
+            else { recordMistake(`Grammaire ${lvl}`, val, ch.writeEn[0], ch.r); }
+            fb.classList.remove('hidden');
+            fb.className = `text-xs font-bold p-3 rounded-xl ${isOk ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}`;
+            fb.textContent = isOk ? `✅ Parfait ! +15 XP` : `❌ Modèle : ${ch.writeEn[0]}`;
+        }
+
+        function checkGramBug() {
+            const lvl = state.selectedGrammarLevel, idx = state.selectedGrammarIdx;
+            const ch = RAW_GRAMMAR_SYLLABUS[lvl][idx];
+            const val = document.getElementById('gram-bug-in').value.trim();
+            if (!val) return;
+            const fb = document.getElementById('gram-bug-fb');
+            const isOk = ch.bugRight.some(a => normalizeEnglish(a) === normalizeEnglish(val));
+            if (isOk) { addXP(15, `gram-${lvl}-${idx}`); renderGrammarChaptersList(); }
+            else { recordMistake(`Chasse erreur ${lvl}`, val, ch.bugRight[0], ch.r); }
+            fb.classList.remove('hidden');
+            fb.className = `text-xs font-bold p-3 rounded-xl ${isOk ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}`;
+            fb.textContent = isOk ? `✅ Faute corrigée ! +15 XP` : `❌ Correction : ${ch.bugRight[0]}`;
+        }
+
+        /**
+         * =====================================================================
+         * 7. LOGIQUE ONGLET 4 : OXFORD 3000 & CONTRAINTE ACTIVE
+         * =====================================================================
+         */
+        function setOxfordFilter(type, value) {
+            if (type === 'level') {
+                state.oxfordLevelFilter = value;
+                document.querySelectorAll('.ox-lvl-btn').forEach(b => {
+                    b.className = (b.textContent === value || (value === 'ALL' && b.textContent === 'Tous'))
+                        ? "ox-lvl-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white cursor-pointer"
+                        : "ox-lvl-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 cursor-pointer";
+                });
+            } else {
+                state.oxfordThemeFilter = value;
+            }
+            renderOxfordGrid();
+            pickNewOxfordPrompt();
+        }
+
+        function toggleOxfordPairMode() {
+            state.oxfordPairMode = !state.oxfordPairMode;
+            document.getElementById('btn-oxford-pair-mode').innerHTML = state.oxfordPairMode
+                ? `<i class="fa-solid fa-dice-two mr-1"></i>Duo de mots (B2)`
+                : `<i class="fa-solid fa-dice mr-1"></i>1 mot cible`;
+            pickNewOxfordPrompt();
+        }
+
+        function pickNewOxfordPrompt() {
+            const pool = OXFORD_3000_WORDS.filter(w =>
+                (state.oxfordLevelFilter === 'ALL' || w.level === state.oxfordLevelFilter) &&
+                (state.oxfordThemeFilter === 'ALL' || w.theme === state.oxfordThemeFilter)
+            );
+            const src = pool.length >= 2 ? pool : OXFORD_3000_WORDS;
+            const shuffled = [...src].sort(() => Math.random() - 0.5);
+            state.oxfordCurrentTargets = state.oxfordPairMode ? shuffled.slice(0, 2) : shuffled.slice(0, 1);
+            state.oxfordCurrentConstraint = OXFORD_GRAMMAR_CONSTRAINTS[Math.floor(Math.random() * OXFORD_GRAMMAR_CONSTRAINTS.length)];
+
+            document.getElementById('oxford-constraint-banner').innerHTML = `
+                <i class="fa-solid fa-bullseye text-amber-600"></i>
+                <span>Contrainte grammaticale obligatoire : <u>${state.oxfordCurrentConstraint}</u></span>
+            `;
+
+            document.getElementById('oxford-active-prompt-card').innerHTML = `
+                <div class="grid grid-cols-1 ${state.oxfordPairMode ? 'md:grid-cols-2' : ''} gap-3">
+                    ${state.oxfordCurrentTargets.map(w => `
+                        <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-lg font-extrabold text-indigo-700">${w.word}</span>
+                                    <span class="text-xs font-mono text-slate-400">(${w.pos})</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-extrabold">${w.level}</span>
+                                </div>
+                                <p class="text-xs font-bold text-slate-800 mt-0.5">🇫🇷 ${w.defFr}</p>
+                            </div>
+                            <button onclick="speakEnglish('${w.word}', this)" class="w-8 h-8 rounded-lg bg-white text-slate-600 flex items-center justify-center shadow-xs cursor-pointer">
+                                <i class="fa-solid fa-volume-high text-xs"></i>
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('oxford-sentence-input').value = '';
+            document.getElementById('oxford-ai-feedback').classList.add('hidden');
+        }
+
+        function renderOxfordGrid() {
+            const words = OXFORD_3000_WORDS.filter(w =>
+                (state.oxfordLevelFilter === 'ALL' || w.level === state.oxfordLevelFilter) &&
+                (state.oxfordThemeFilter === 'ALL' || w.theme === state.oxfordThemeFilter)
+            );
+            document.getElementById('oxford-cards-grid').innerHTML = words.map(w => {
+                const practiced = state.practicedOxford.includes(w.word);
+                return `
+                    <div class="bg-white rounded-2xl border ${practiced ? 'border-emerald-300' : 'border-slate-200'} p-4 shadow-xs flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-extrabold text-base text-slate-900">${w.word}</h4>
+                                    <span class="text-xs font-mono text-slate-400">${w.pos}</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-extrabold">${w.level}</span>
+                                    <button onclick="speakEnglish('${w.word}', this)" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">
+                                        <i class="fa-solid fa-volume-high text-[11px]"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-xs font-bold text-indigo-600 mt-1">${w.defFr}</p>
+                            <p class="text-[11px] text-slate-500 mt-1">${w.defEn}</p>
+                            <p class="mt-2 p-2 rounded-lg bg-slate-50 text-xs text-slate-700 italic">"${w.example}"</p>
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                            <button onclick="addWordToSRS('${w.word}')" class="font-bold text-emerald-600 hover:underline cursor-pointer">
+                                + Flashcard SRS
+                            </button>
+                            <span class="text-slate-400">${w.theme}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addWordToSRS(wordStr) {
+            const w = OXFORD_3000_WORDS.find(x => x.word === wordStr);
+            if (!w) return;
+            if (!state.srsDeck.some(c => c.id === `ox-${w.word}`)) {
+                state.srsDeck.unshift({
+                    id: `ox-${w.word}`,
+                    front: `${w.word} (${w.pos} • ${w.level})`,
+                    back: `🇫🇷 ${w.defFr} — Ex: "${w.example}"`,
+                    nextReview: Date.now(),
+                    interval: 1
+                });
+                saveProgress();
+            }
+            showToast(`"${w.word}" ajouté à tes flashcards SRS !`, "fa-brain text-emerald-400");
+        }
+
+        async function evaluateOxfordSentenceWithAI() {
+            const text = document.getElementById('oxford-sentence-input').value.trim();
+            if (!text) return;
+            const btn = document.getElementById('btn-check-oxford-sentence');
+            const fb = document.getElementById('oxford-ai-feedback');
+            const targets = state.oxfordCurrentTargets.map(t => t.word);
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Évaluation IA...</span>`;
+            const res = await callGeminiStructuredFeedback(text, `Mots Oxford 3000 obligatoires : ${targets.join(', ')}. Contrainte grammaticale : ${state.oxfordCurrentConstraint}.`);
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>Vérifier & Corriger avec l'IA</span>`;
+
+            targets.forEach(w => { if (!state.practicedOxford.includes(w)) state.practicedOxford.push(w); });
+            addXP(20);
+            renderOxfordGrid();
+
+            fb.classList.remove('hidden');
+            fb.className = "p-4 rounded-2xl bg-white border-2 border-indigo-200 space-y-2 animate-enter";
+            fb.innerHTML = `
+                <div class="flex items-center justify-between text-xs font-extrabold">
+                    <span class="text-indigo-700">Niveau : ${res.cefrLevel} • Score : ${res.score}/100 (+20 XP)</span>
+                    <button onclick="speakEnglish('${res.correctedText.replace(/'/g, "\\'")}', this)" class="text-indigo-600 underline cursor-pointer">Écouter</button>
+                </div>
+                <p class="p-2.5 rounded-xl bg-emerald-50 text-slate-900 font-bold text-sm">✅ ${res.correctedText}</p>
+                <p class="text-xs text-slate-700">${res.explanations}</p>
+            `;
+        }
+
+        /**
+         * =====================================================================
+         * 8. LOGIQUE ONGLET 5 : ORAL, ÉCOUTE & GUIDE NETFLIX
+         * =====================================================================
+         */
+        function switchImmersionSubTab(sub) {
+            state.immersionSubTab = sub;
+            ['dialogues', 'pronunciation', 'netflix'].forEach(s => {
+                document.getElementById(`immersion-view-${s}`).classList.toggle('hidden', s !== sub);
+                document.getElementById(`imm-tab-${s}`).className = s === sub
+                    ? "imm-sub-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-xs cursor-pointer"
+                    : "imm-sub-btn px-3.5 py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer";
+            });
+        }
+
+        function renderDialoguesSection() {
+            const list = document.getElementById('dialogues-list');
+            list.innerHTML = AUDIO_DIALOGUES.map(d => {
+                const active = d.id === state.selectedDialogueId;
+                return `
+                    <button onclick="state.selectedDialogueId='${d.id}'; renderDialoguesSection();" class="w-full text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+                        active ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-800'
+                    }">
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${active ? 'bg-indigo-500 text-white' : 'bg-slate-100 text-slate-600'}">${d.level}</span>
+                        <div class="font-bold text-sm mt-1.5">${d.title}</div>
+                    </button>
+                `;
+            }).join('');
+
+            const d = AUDIO_DIALOGUES.find(x => x.id === state.selectedDialogueId);
+            document.getElementById('dialogue-player-panel').innerHTML = `
+                <div class="space-y-5 animate-enter">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <span class="text-xs font-extrabold text-indigo-600">${d.level}</span>
+                            <h3 class="text-lg font-extrabold text-slate-900">${d.title}</h3>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="speakEnglish('${d.script.replace(/'/g, "\\'")}', this, 0.95)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
+                                <i class="fa-solid fa-play mr-1"></i>Écouter (Normal)
+                            </button>
+                            <button onclick="speakEnglish('${d.script.replace(/'/g, "\\'")}', this, 0.72)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+                                <i class="fa-solid fa-gauge-simple-low mr-1"></i>Lent (0.7x)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                        <p class="font-bold text-sm text-slate-900">Question : ${d.question}</p>
+                        <div class="space-y-2">
+                            ${d.options.map((opt, idx) => `
+                                <button onclick="checkDialogueQuiz(${idx})" class="w-full text-left p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 text-xs sm:text-sm font-semibold text-slate-700 cursor-pointer">
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="dialogue-quiz-fb" class="hidden text-xs font-extrabold"></div>
+                    </div>
+
+                    <div>
+                        <button onclick="document.getElementById('dialogue-transcript').classList.toggle('hidden')" class="text-xs font-bold text-indigo-600 underline cursor-pointer">
+                            Afficher / Masquer la transcription anglaise
+                        </button>
+                        <p id="dialogue-transcript" class="hidden mt-2 p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                            ${d.script}
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkDialogueQuiz(idx) {
+            const d = AUDIO_DIALOGUES.find(x => x.id === state.selectedDialogueId);
+            const fb = document.getElementById('dialogue-quiz-fb');
+            fb.classList.remove('hidden');
+            if (idx === d.correctIdx) {
+                fb.textContent = "✅ Bonne compréhension orale ! +20 XP";
+                fb.className = "text-xs font-extrabold text-emerald-600";
+                if (!state.oralCompleted.includes(d.id)) state.oralCompleted.push(d.id);
+                addXP(20);
+            } else {
+                fb.textContent = "❌ Réécoute le dialogue en vitesse lente (0.7x) et réessaie.";
+                fb.className = "text-xs font-extrabold text-rose-600";
+            }
+        }
+
+        function renderPronunciationStudio() {
+            const drill = PRONUNCIATION_DRILLS[state.pronunciationIdx];
+            const panel = document.getElementById('pronunciation-studio-panel');
+            panel.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold">Focus : ${drill.focus}</span>
+                    <button onclick="state.pronunciationIdx=(state.pronunciationIdx+1)%PRONUNCIATION_DRILLS.length; renderPronunciationStudio();" class="text-xs font-bold text-indigo-600 hover:underline cursor-pointer">
+                        Phrase suivante →
+                    </button>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-3">
+                    <p class="text-lg sm:text-xl font-extrabold text-slate-900">"${drill.phrase}"</p>
+                    <p class="text-xs text-slate-500 max-w-xl mx-auto"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>${drill.tip}</p>
+                    <div class="flex justify-center gap-3 pt-2">
+                        <button onclick="speakEnglish('${drill.phrase.replace(/'/g, "\\'")}', this, 0.88)" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer">
+                            <i class="fa-solid fa-volume-high mr-1.5 text-indigo-600"></i>Écouter le modèle
+                        </button>
+                        <button id="btn-mic-record" onclick="startSpeechPronunciationCheck()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm cursor-pointer">
+                            <i class="fa-solid fa-microphone mr-1.5"></i>Lire au micro
+                        </button>
+                    </div>
+                </div>
+
+                <div id="pronunciation-result" class="hidden p-4 rounded-xl border-2 text-xs sm:text-sm font-bold"></div>
+            `;
+        }
+
+        function startSpeechPronunciationCheck() {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const resBox = document.getElementById('pronunciation-result');
+            const btn = document.getElementById('btn-mic-record');
+            if (!SpeechRec) {
+                resBox.classList.remove('hidden');
+                resBox.className = "p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold";
+                resBox.textContent = "La reconnaissance vocale micro n'est pas disponible sur ce navigateur (utilise Chrome ou Safari récent).";
+                return;
+            }
+            const drill = PRONUNCIATION_DRILLS[state.pronunciationIdx];
+            const recognition = new SpeechRec();
+            recognition.lang = 'en-US';
+            btn.classList.add('mic-recording');
+            btn.innerHTML = `<i class="fa-solid fa-wave-square mr-1.5"></i>Parle maintenant...`;
+
+            recognition.onresult = (event) => {
+                const spoken = event.results[0][0].transcript;
+                const targetWords = normalizeEnglish(drill.phrase).split(' ');
+                const spokenWords = normalizeEnglish(spoken).split(' ');
+                const matched = targetWords.filter(w => spokenWords.includes(w)).length;
+                const score = Math.round((matched / targetWords.length) * 100);
+
+                resBox.classList.remove('hidden');
+                resBox.className = `p-4 rounded-xl border-2 ${score >= 75 ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-900'}`;
+                resBox.innerHTML = `
+                    <p>Ce que le micro a entendu : <em>"${spoken}"</em></p>
+                    <p class="mt-1">Score de clarté : <strong>${score}%</strong> ${score >= 75 ? '🎉 (+15 XP)' : '— Réessaie en articulant bien !'}</p>
+                `;
+                if (score >= 75) {
+                    if (!state.oralCompleted.includes(`pron-${state.pronunciationIdx}`)) state.oralCompleted.push(`pron-${state.pronunciationIdx}`);
+                    addXP(15);
+                }
+            };
+            recognition.onend = () => {
+                btn.classList.remove('mic-recording');
+                btn.innerHTML = `<i class="fa-solid fa-microphone mr-1.5"></i>Lire au micro`;
+            };
+            recognition.start();
+        }
+
+        function filterNetflix(lvl) {
+            state.netflixFilter = lvl;
+            document.querySelectorAll('.nf-filter-btn').forEach(b => {
+                b.className = (b.textContent.includes(lvl) || (lvl === 'ALL' && b.textContent.includes('Tout')))
+                    ? "nf-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white cursor-pointer"
+                    : "nf-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 cursor-pointer";
+            });
+            renderNetflixGrid();
+        }
+
+        function renderNetflixGrid() {
+            const list = NETFLIX_SHOWS.filter(s => state.netflixFilter === 'ALL' || s.level === state.netflixFilter);
+            document.getElementById('netflix-grid').innerHTML = list.map(s => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-2.5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-extrabold">${s.level} • ${s.type}</span>
+                            <span class="text-[11px] font-bold text-slate-400">${s.accent}</span>
+                        </div>
+                        <h4 class="text-lg font-extrabold text-slate-900 mt-2">${s.title}</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed mt-1">${s.why}</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 text-[11px] font-bold text-indigo-600">
+                        <i class="fa-solid fa-closed-captioning mr-1"></i>Réglage conseillé : Audio EN + Sous-titres EN
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * =====================================================================
+         * 9. LOGIQUE ONGLET 6 : ATELIER D'ÉCRITURE & CORRECTEUR IA GEMINI
+         * =====================================================================
+         */
+        function renderWritingPrompts() {
+            document.getElementById('writing-prompts-list').innerHTML = WRITING_PROMPTS.map(p => {
+                const active = p.id === state.selectedWritingPromptId;
+                return `
+                    <button onclick="selectWritingPrompt('${p.id}')" class="w-full text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                        active ? 'bg-violet-50 border-violet-500' : 'bg-slate-50 border-slate-200 hover:bg-white'
+                    }">
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-violet-100 text-violet-700">${p.level}</span>
+                        <div class="font-bold text-xs sm:text-sm text-slate-900 mt-1">${p.title}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectWritingPrompt(id) {
+            state.selectedWritingPromptId = id;
+            renderWritingPrompts();
+            const p = WRITING_PROMPTS.find(x => x.id === id);
+            document.getElementById('active-writing-brief').innerHTML = `
+                <div class="text-xs font-extrabold uppercase text-violet-700">${p.level} — ${p.title}</div>
+                <p class="text-sm font-bold text-slate-900">${p.desc}</p>
+                <p class="text-xs text-violet-800">${p.constraint}</p>
+            `;
+            const editor = document.getElementById('writing-editor');
+            if (p.starter && !editor.value.trim()) editor.value = p.starter + ' ';
+            updateWordCount();
+        }
+
+        function insertConnector(conn) {
+            const editor = document.getElementById('writing-editor');
+            editor.value += (editor.value && !editor.value.endsWith(' ') ? ' ' : '') + conn;
+            editor.focus();
+            updateWordCount();
+        }
+
+        function updateWordCount() {
+            const txt = document.getElementById('writing-editor').value.trim();
+            document.getElementById('writing-word-count').textContent = `${txt ? txt.split(/\s+/).length : 0} mots`;
+        }
+
+        async function runFullAIWritingCorrection() {
+            const txt = document.getElementById('writing-editor').value.trim();
+            if (!txt) return;
+            const btn = document.getElementById('btn-run-ai-analysis');
+            const report = document.getElementById('writing-ai-report');
+            const p = WRITING_PROMPTS.find(x => x.id === state.selectedWritingPromptId);
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Analyse IA en cours...</span>`;
+            const res = await callGeminiStructuredFeedback(txt, `Sujet : ${p.title}. ${p.constraint}`);
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>Analyser et corriger mon texte (IA)</span>`;
+
+            addXP(25);
+            report.classList.remove('hidden');
+            report.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-xs font-extrabold">Niveau estimé : ${res.cefrLevel}</span>
+                        <h3 class="font-extrabold text-slate-900 text-base mt-1">Score : ${res.score}/100 (+25 XP)</h3>
+                    </div>
+                    <button onclick="speakEnglish('${res.correctedText.replace(/'/g, "\\'")}', this)" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs cursor-pointer">
+                        <i class="fa-solid fa-volume-high mr-1"></i>Écouter la version B2
+                    </button>
+                </div>
+                <div class="bg-emerald-50 rounded-2xl border border-emerald-200 p-5">
+                    <div class="text-xs font-extrabold uppercase text-emerald-700 mb-1">Version corrigée & naturelle (Objectif B2)</div>
+                    <p class="font-bold text-slate-900 text-sm sm:text-base">${res.correctedText}</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                    <div class="text-xs font-extrabold uppercase text-rose-600 mb-1">Explication détaillée des corrections</div>
+                    <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">${res.explanations}</p>
+                </div>
+                <div class="bg-sky-50 rounded-2xl border border-sky-200 p-5 space-y-2">
+                    <div class="text-xs font-extrabold uppercase text-sky-700">Mots Oxford 3000 suggérés (A2 → B2)</div>
+                    ${res.vocabularyUpgrades.map(u => `
+                        <div class="p-2.5 rounded-xl bg-white border border-sky-100 text-xs flex justify-between gap-2">
+                            <span><span class="line-through text-slate-400">${u.basic}</span> → <strong class="text-indigo-700">${u.advanced}</strong></span>
+                            <span class="text-slate-500">${u.reason}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        async function callGeminiStructuredFeedback(userText, contextInstruction) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: `Contexte : ${contextInstruction}\nTexte élève :\n"${userText}"` }] }],
+                systemInstruction: { parts: [{ text: "Tu es un professeur d'anglais expert aidant un élève francophone A2 à atteindre le niveau B2 (Oxford 3000). Réponds uniquement au format JSON." }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            score: { type: "INTEGER" },
+                            cefrLevel: { type: "STRING" },
+                            correctedText: { type: "STRING" },
+                            explanations: { type: "STRING" },
+                            vocabularyUpgrades: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        basic: { type: "STRING" },
+                                        advanced: { type: "STRING" },
+                                        reason: { type: "STRING" }
+                                    },
+                                    required: ["basic", "advanced", "reason"]
+                                }
+                            }
+                        },
+                        required: ["score", "cefrLevel", "correctedText", "explanations", "vocabularyUpgrades"]
+                    }
+                }
+            };
+
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const r = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                    if (!r.ok) throw new Error();
+                    const d = await r.json();
+                    const raw = d?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (raw) return JSON.parse(raw);
+                } catch (e) {
+                    if (attempt < 2) await new Promise(res => setTimeout(res, Math.pow(2, attempt) * 1000));
+                }
+            }
+
+            // Fallback hors-ligne
+            let corrected = userText.charAt(0).toUpperCase() + userText.slice(1).replace(/\bi\b/g, 'I');
+            if (!/[.!?]$/.test(corrected)) corrected += '.';
+            return {
+                score: 80, cefrLevel: "B1", correctedText: corrected,
+                explanations: "Vérification locale : veille à la majuscule sur 'I', à la ponctuation finale et à la concordance des temps.",
+                vocabularyUpgrades: [{ basic: "very important", advanced: "crucial (B2)", reason: "Plus précis et naturel au niveau B2." }]
+            };
+        }
+
+        /**
+         * =====================================================================
+         * 10. LOGIQUE ONGLET 7 : RÉPÉTITION ESPACÉE (SRS) & CARNET D'ERREURS
+         * =====================================================================
+         */
+        function renderSRSView() {
+            const dueCards = state.srsDeck.filter(c => c.nextReview <= Date.now());
+            document.getElementById('srs-due-counter').textContent = `${dueCards.length} à revoir`;
+            const arena = document.getElementById('srs-card-arena');
+
+            if (dueCards.length === 0) {
+                arena.innerHTML = `
+                    <div class="p-8 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-2">
+                        <div class="text-3xl">🎉</div>
+                        <h4 class="font-extrabold text-emerald-900">Toutes tes cartes sont à jour !</h4>
+                        <p class="text-xs text-emerald-700">Ajoute des mots depuis l'onglet Oxford 3000 ou reviens demain pour tes révisions espacées.</p>
+                    </div>
+                `;
+            } else {
+                const card = dueCards[0];
+                arena.innerHTML = `
+                    <div class="p-6 rounded-2xl bg-slate-50 border-2 border-slate-200 space-y-4">
+                        <div class="text-xs font-extrabold uppercase text-indigo-600">Recto — Rappelle-toi la traduction ou la règle :</div>
+                        <p class="text-lg sm:text-xl font-extrabold text-slate-900">${card.front}</p>
+
+                        ${state.srsFlipped ? `
+                            <div class="p-4 rounded-xl bg-white border border-emerald-200 text-sm font-bold text-emerald-900 animate-enter">
+                                ${card.back}
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 pt-2">
+                                <button onclick="rateSRSCard('${card.id}', 0)" class="py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold cursor-pointer">À revoir (10m)</button>
+                                <button onclick="rateSRSCard('${card.id}', 1)" class="py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-extrabold cursor-pointer">Correct (1j)</button>
+                                <button onclick="rateSRSCard('${card.id}', 3)" class="py-2.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-extrabold cursor-pointer">Facile (3j)</button>
+                            </div>
+                        ` : `
+                            <button onclick="state.srsFlipped=true; renderSRSView();" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer">
+                                Retourner la carte
+                            </button>
+                        `}
+                    </div>
+                `;
+            }
+
+            // Affichage du carnet d'erreurs
+            const errList = document.getElementById('error-log-list');
+            if (state.errorLog.length === 0) {
+                errList.innerHTML = `<p class="text-xs text-slate-400 italic p-4 text-center">Aucune erreur enregistrée pour le moment. Continue comme ça !</p>`;
+            } else {
+                errList.innerHTML = state.errorLog.map(e => `
+                    <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 text-xs space-y-1">
+                        <div class="flex justify-between font-extrabold text-rose-700">
+                            <span>${e.context}</span>
+                            <span>${e.date}</span>
+                        </div>
+                        <p class="line-through text-slate-500">${e.wrong}</p>
+                        <p class="font-bold text-emerald-800">✅ ${e.right}</p>
+                        <p class="text-[11px] text-slate-600">${e.tip}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function rateSRSCard(id, days) {
+            const card = state.srsDeck.find(c => c.id === id);
+            if (card) {
+                card.nextReview = Date.now() + (days === 0 ? 10 * 60 * 1000 : days * 24 * 60 * 60 * 1000);
+                addXP(10);
+            }
+            state.srsFlipped = false;
+            saveProgress();
+            renderSRSView();
+        }
+
+        function clearErrorLog() {
+            state.errorLog = [];
+            saveProgress();
+            renderSRSView();
+        }
+
+        /**
+         * =====================================================================
+         * 11. INITIALISATION GLOBALE
+         * =====================================================================
+         */
+        function renderAllViews() {
+            renderDailyBug();
+            renderConjugationSidebar();
+            renderTenseDetail();
+            renderGrammarLevelFilters();
+            renderGrammarChaptersList();
+            renderGrammarChapterContent();
+            renderOxfordGrid();
+            pickNewOxfordPrompt();
+            renderDialoguesSection();
+            renderPronunciationStudio();
+            renderNetflixGrid();
+            renderWritingPrompts();
+            selectWritingPrompt('email-pro');
+            renderSRSView();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            }
+            loadProgress();
+            renderAllViews();
+        });
+    </script>
+</body>
+</html>
