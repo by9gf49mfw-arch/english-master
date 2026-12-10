@@ -2,10 +2,10 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <meta name="theme-color" content="#4f46e5">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="EnglishMaster">
     <title>EnglishMaster Pro — Parcours A2 → B2 (Fiches Visuelles, Audio Naturel & IA)</title>
 
@@ -17,6 +17,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QRCode.js pour transfert instantané PC <-> Téléphone sans serveur -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -31,17 +33,11 @@
         }
     </script>
     <style>
-        @keyframes fadeSlideUp {
-            0% { opacity: 0; transform: translateY(10px); }
-            100% { opacity: 1; transform: translateY(0); }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        .animate-enter { animation: fadeSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        @keyframes pulseGlow {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.06); }
-        }
-        .flame-pulse { animation: pulseGlow 2s infinite ease-in-out; }
-        /* Effet feuille de cahier ligné façon Goodnotes pour les fiches de temps */
+        .animate-enter { animation: fadeUp 0.25s ease-out forwards; }
         .notebook-paper {
             background-color: #fffef9;
             background-image: linear-gradient(to bottom, transparent 35px, #e2e8f0 36px);
@@ -49,502 +45,283 @@
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        body { padding-bottom: 4.5rem; }
-        @media (min-width: 768px) { body { padding-bottom: 0; } }
+        /* Adaptation iPhone (Dynamic Island & barre d'accueil iOS) */
+        .pt-safe { padding-top: max(0.625rem, env(safe-area-inset-top)); }
+        .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+        .main-pb-safe { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+        /* Empêche le zoom automatique d'iOS Safari lors de la saisie */
+        @media screen and (max-width: 768px) {
+            input, textarea, select { font-size: 16px !important; }
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen main-pb-safe md:pb-10 overflow-x-hidden selection:bg-indigo-100 selection:text-indigo-900">
 
     <!-- ===================================================================== -->
-    <!-- EN-TÊTE PRINCIPAL + BARRE AUDIO & RÉGLAGES IA                         -->
+    <!-- BARRE DE NAVIGATION SUPÉRIEURE                                        -->
     <!-- ===================================================================== -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-0 sm:h-16 flex flex-wrap items-center justify-between gap-2">
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs pt-safe">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-1.5 sm:gap-2">
             <!-- Logo & Titre -->
-            <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="switchMainTab('dashboard')">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-200">
-                    <i class="fa-solid fa-compass-drafting text-base sm:text-lg"></i>
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-black text-sm sm:text-base shadow-sm">
+                    EM
                 </div>
-                <div>
-                    <div class="flex items-center gap-1.5">
-                        <h1 class="font-extrabold text-sm sm:text-lg tracking-tight text-slate-900 leading-none">
-                            EnglishMaster <span class="text-indigo-600">Pro</span>
-                        </h1>
-                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
-                            A2 → B2
-                        </span>
-                    </div>
-                    <p class="text-[11px] font-medium text-slate-400 hidden lg:block mt-0.5">
-                        Fiches Visuelles • Audio Naturel • Exercices Illimités
-                    </p>
+                <div class="truncate">
+                    <h1 class="font-extrabold text-xs sm:text-base text-slate-900 leading-none truncate">EnglishMaster</h1>
+                    <p class="text-[10px] sm:text-[11px] font-semibold text-indigo-600 mt-0.5">A2 → B2</p>
                 </div>
             </div>
 
-            <!-- Indicateurs & Boutons Réglages Audio / IA / Mobile -->
-            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <!-- Chrono du jour -->
-                <button onclick="switchMainTab('calendar')" class="hidden sm:flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 px-2.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer" title="Temps actif aujourd'hui">
-                    <i class="fa-solid fa-stopwatch text-indigo-500"></i>
-                    <span id="header-today-time">0m</span>
-                </button>
-
-                <!-- Flammes quotidiennes -->
-                <button onclick="switchMainTab('calendar')" class="flex items-center gap-1.5 bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-700 px-2.5 py-1.5 rounded-full text-xs font-extrabold transition-colors cursor-pointer" title="Voir mon calendrier et mes flammes">
-                    <i class="fa-solid fa-fire text-orange-500 flame-pulse"></i>
-                    <span id="header-flame-count">0</span>
-                </button>
-
-                <!-- XP -->
-                <div class="flex items-center gap-1.5 bg-indigo-50 border border-indigo-200/80 text-indigo-700 px-2.5 py-1.5 rounded-full text-xs font-bold">
-                    <i class="fa-solid fa-star text-indigo-500"></i>
-                    <span id="header-xp-count">0</span> <span class="hidden sm:inline">XP</span>
+            <!-- Indicateurs XP, Flamme & Boutons Rapides -->
+            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                <!-- Flamme quotidienne -->
+                <div class="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 text-[11px] sm:text-xs font-extrabold" title="Jours consécutifs">
+                    <span>🔥</span>
+                    <span id="hdr-streak">0</span>
                 </div>
 
-                <!-- Bouton Réglages Audio -->
-                <button onclick="toggleAudioBar()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-bold transition-colors cursor-pointer" title="Choisir une voix naturelle et régler la vitesse">
-                    <i class="fa-solid fa-waveform-lines text-sky-600"></i>
-                    <span class="hidden md:inline">Voix & Audio</span>
+                <!-- XP Total -->
+                <div class="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] sm:text-xs font-extrabold" title="Points d'expérience">
+                    <i class="fa-solid fa-star text-amber-500"></i>
+                    <span id="hdr-xp">0</span>
+                </div>
+
+                <!-- Réglages Voix Audio -->
+                <button onclick="toggleAudioBar()" class="w-8 h-8 sm:w-auto sm:h-auto flex items-center justify-center gap-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-bold transition-colors cursor-pointer" title="Choisir la voix anglaise et la vitesse">
+                    <i class="fa-solid fa-volume-high text-sky-600"></i>
+                    <span class="hidden sm:inline">Audio</span>
                 </button>
 
                 <!-- Bouton Clé API IA Gratuite -->
-                <button onclick="openModal('modal-ai-settings')" id="btn-ai-key-status" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-700 text-xs font-bold transition-colors cursor-pointer" title="Configurer l'IA gratuite pour générer des exercices à l'infini">
+                <button onclick="openModal('modal-ai-settings')" id="btn-ai-key-status" class="w-8 h-8 md:w-auto md:h-auto flex items-center justify-center gap-1.5 md:px-2.5 md:py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-700 text-xs font-bold transition-colors cursor-pointer" title="Configurer l'IA gratuite">
                     <i class="fa-solid fa-wand-magic-sparkles text-violet-600"></i>
                     <span class="hidden md:inline">IA Illimitée</span>
                 </button>
 
+                <!-- Bouton Synchronisation GitHub Gist & QR Code -->
+                <button onclick="openSyncModal()" id="btn-github-sync-status" class="w-8 h-8 md:w-auto md:h-auto flex items-center justify-center gap-1.5 md:px-2.5 md:py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold transition-colors cursor-pointer" title="Synchroniser automatiquement ton PC et ton téléphone via GitHub">
+                    <i class="fa-brands fa-github text-slate-900"></i>
+                    <span class="hidden md:inline">Synchro GitHub</span>
+                </button>
+
                 <!-- Bouton App Mobile -->
-                <button onclick="openModal('modal-pwa')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer" title="Installer sur téléphone">
-                    <i class="fa-solid fa-mobile-screen-button text-indigo-600"></i>
-                    <span class="hidden xl:inline">App Mobile</span>
+                <button onclick="openModal('modal-pwa')" class="w-8 h-8 sm:w-auto sm:h-auto flex items-center justify-center gap-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer" title="Installer sur téléphone">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
                 </button>
             </div>
         </div>
 
-        <!-- BARRE DÉPLIABLE DE RÉGLAGE AUDIO NATUREL -->
-        <div id="audio-settings-bar" class="hidden bg-sky-50/95 border-t border-sky-200/80 px-4 py-3 animate-enter">
-            <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2 flex-1">
-                    <span class="text-xs font-extrabold text-sky-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-headset text-sky-600"></i> Voix anglaise :
-                    </span>
-                    <select id="voice-selector" onchange="onVoiceChange(this.value)" class="max-w-xs sm:max-w-md px-3 py-1.5 rounded-lg border border-sky-300 bg-white text-xs font-semibold text-slate-800 outline-none focus:border-indigo-500">
-                        <option value="">Chargement des voix naturelles...</option>
-                    </select>
-                    <button onclick="testSelectedVoice()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">
-                        <i class="fa-solid fa-play mr-1"></i>Tester
-                    </button>
+        <!-- Barre Audio Dépliable -->
+        <div id="audio-settings-bar" class="hidden bg-sky-50 border-t border-sky-200 px-4 py-2.5">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+                    <span class="font-extrabold text-sky-900 shrink-0"><i class="fa-solid fa-headset mr-1"></i>Voix :</span>
+                    <select id="voice-selector" onchange="onVoiceChange(this.value)" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-sky-200 text-slate-700 font-semibold outline-none"></select>
                 </div>
-
-                <div class="flex flex-wrap items-center gap-3">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-xs font-bold text-sky-900">Vitesse :</span>
-                        <button onclick="setSpeechRate(0.75)" data-rate="0.75" class="rate-btn px-2.5 py-1 rounded-md text-xs font-bold bg-white border border-sky-200 text-slate-700 cursor-pointer">0.75x</button>
-                        <button onclick="setSpeechRate(0.9)" data-rate="0.9" class="rate-btn px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-600 text-white cursor-pointer">0.9x</button>
-                        <button onclick="setSpeechRate(1.0)" data-rate="1.0" class="rate-btn px-2.5 py-1 rounded-md text-xs font-bold bg-white border border-sky-200 text-slate-700 cursor-pointer">1.0x</button>
-                    </div>
-                    <a href="https://youglish.com/pronounce/achieve/english" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-indigo-700 hover:underline flex items-center gap-1">
-                        <i class="fa-brands fa-youtube text-rose-600"></i> Vraies voix sur YouGlish
-                    </a>
+                <div class="flex items-center gap-1.5">
+                    <span class="font-extrabold text-sky-900">Vitesse :</span>
+                    <button onclick="setSpeechRate(0.75)" data-rate="0.75" class="rate-btn px-2.5 py-1 rounded-md text-xs font-bold bg-white border border-sky-200 text-slate-700 cursor-pointer">0.75x</button>
+                    <button onclick="setSpeechRate(0.9)" data-rate="0.9" class="rate-btn px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-600 text-white cursor-pointer">0.9x</button>
+                    <button onclick="setSpeechRate(1.05)" data-rate="1.05" class="rate-btn px-2.5 py-1 rounded-md text-xs font-bold bg-white border border-sky-200 text-slate-700 cursor-pointer">1.05x</button>
+                    <button onclick="testSelectedVoice()" class="ml-2 px-3 py-1 rounded-md bg-sky-600 text-white font-bold cursor-pointer">Tester</button>
                 </div>
             </div>
         </div>
 
-        <!-- BARRE DE NAVIGATION DES 8 ONGLETS (DESKTOP) -->
-        <nav class="hidden md:block bg-slate-50/90 border-t border-slate-200/80">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto no-scrollbar gap-1.5 py-2">
+        <!-- Navigation Desktop par Onglets -->
+        <nav class="hidden md:block bg-slate-50/80 border-t border-slate-200/80">
+            <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                 <button onclick="switchMainTab('dashboard')" id="dnav-dashboard" class="dnav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs cursor-pointer">
-                    <i class="fa-solid fa-gauge-high"></i><span>Tableau de bord</span>
+                    <i class="fa-solid fa-compass"></i><span>Tableau de bord</span>
                 </button>
                 <button onclick="switchMainTab('calendar')" id="dnav-calendar" class="dnav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-white cursor-pointer">
-                    <i class="fa-solid fa-calendar-days text-orange-500"></i><span>Calendrier & Temps</span>
+                    <i class="fa-solid fa-calendar-check"></i><span>Calendrier & Flammes</span>
                 </button>
                 <button onclick="switchMainTab('conjugation')" id="dnav-conjugation" class="dnav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-white cursor-pointer">
-                    <i class="fa-solid fa-clock-rotate-left"></i><span>Conjugaison (12 Temps)</span>
+                    <i class="fa-solid fa-clock"></i><span>Conjugaison (12 Temps)</span>
                 </button>
                 <button onclick="switchMainTab('grammar')" id="dnav-grammar" class="dnav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-white cursor-pointer">
-                    <i class="fa-solid fa-sitemap"></i><span>Grammaire (A1 → C2)</span>
+                    <i class="fa-solid fa-book-open"></i><span>Grammaire A1→C2</span>
                 </button>
                 <button onclick="switchMainTab('vocabulary')" id="dnav-vocabulary" class="dnav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-white cursor-pointer">
-                    <i class="fa-solid fa-book-bookmark"></i><span>Oxford 3000</span>
+                    <i class="fa-solid fa-layer-group"></i><span>Oxford 3000</span>
                 </button>
                 <button onclick="switchMainTab('oral')" id="dnav-oral" class="dnav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-white cursor-pointer">
                     <i class="fa-solid fa-headphones"></i><span>Oral & Netflix</span>
                 </button>
                 <button onclick="switchMainTab('writing')" id="dnav-writing" class="dnav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-white cursor-pointer">
-                    <i class="fa-solid fa-pen-nib text-violet-500"></i><span>Atelier IA</span>
+                    <i class="fa-solid fa-pen-nib"></i><span>Écriture IA</span>
                 </button>
                 <button onclick="switchMainTab('srs')" id="dnav-srs" class="dnav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-white cursor-pointer">
-                    <i class="fa-solid fa-brain text-rose-500"></i><span>Révisions SRS</span>
-                    <span id="badge-srs-due" class="px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-700 text-[10px]">0</span>
+                    <i class="fa-solid fa-brain"></i><span>Révisions SRS</span>
                 </button>
             </div>
         </nav>
     </header>
 
-    <!-- BARRE DE NAVIGATION BASSE POUR MOBILE -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 flex items-center justify-around py-1.5 px-1 shadow-lg">
-        <button onclick="switchMainTab('dashboard')" id="mnav-dashboard" class="mnav-btn flex flex-col items-center gap-0.5 px-2 py-1 text-indigo-600 text-[10px] font-bold">
-            <i class="fa-solid fa-gauge-high text-sm"></i><span>Accueil</span>
-        </button>
-        <button onclick="switchMainTab('conjugation')" id="mnav-conjugation" class="mnav-btn flex flex-col items-center gap-0.5 px-2 py-1 text-slate-500 text-[10px] font-bold">
-            <i class="fa-solid fa-clock-rotate-left text-sm"></i><span>Temps</span>
-        </button>
-        <button onclick="switchMainTab('grammar')" id="mnav-grammar" class="mnav-btn flex flex-col items-center gap-0.5 px-2 py-1 text-slate-500 text-[10px] font-bold">
-            <i class="fa-solid fa-sitemap text-sm"></i><span>Grammaire</span>
-        </button>
-        <button onclick="switchMainTab('vocabulary')" id="mnav-vocabulary" class="mnav-btn flex flex-col items-center gap-0.5 px-2 py-1 text-slate-500 text-[10px] font-bold">
-            <i class="fa-solid fa-book-bookmark text-sm"></i><span>Oxford</span>
-        </button>
-        <button onclick="switchMainTab('oral')" id="mnav-oral" class="mnav-btn flex flex-col items-center gap-0.5 px-2 py-1 text-slate-500 text-[10px] font-bold">
-            <i class="fa-solid fa-headphones text-sm"></i><span>Oral</span>
-        </button>
-        <button onclick="switchMainTab('writing')" id="mnav-writing" class="mnav-btn flex flex-col items-center gap-0.5 px-2 py-1 text-slate-500 text-[10px] font-bold">
-            <i class="fa-solid fa-wand-magic-sparkles text-sm"></i><span>IA</span>
-        </button>
-        <button onclick="switchMainTab('calendar')" id="mnav-calendar" class="mnav-btn flex flex-col items-center gap-0.5 px-2 py-1 text-slate-500 text-[10px] font-bold">
-            <i class="fa-solid fa-fire text-sm text-orange-500"></i><span>Suivi</span>
-        </button>
+    <!-- Navigation Mobile Bas d'écran (défilante pour accéder aux 8 onglets sur iPhone) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
+        <div class="flex items-center overflow-x-auto no-scrollbar px-1.5 pt-1.5 gap-1">
+            <button onclick="switchMainTab('dashboard')" id="mnav-dashboard" class="shrink-0 min-w-[64px] py-1 px-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-extrabold text-indigo-600 bg-indigo-50/80 cursor-pointer">
+                <i class="fa-solid fa-compass text-sm"></i><span>Accueil</span>
+            </button>
+            <button onclick="switchMainTab('conjugation')" id="mnav-conjugation" class="shrink-0 min-w-[64px] py-1 px-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500 cursor-pointer">
+                <i class="fa-solid fa-clock text-sm"></i><span>12 Temps</span>
+            </button>
+            <button onclick="switchMainTab('grammar')" id="mnav-grammar" class="shrink-0 min-w-[64px] py-1 px-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500 cursor-pointer">
+                <i class="fa-solid fa-book-open text-sm"></i><span>Grammaire</span>
+            </button>
+            <button onclick="switchMainTab('vocabulary')" id="mnav-vocabulary" class="shrink-0 min-w-[64px] py-1 px-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500 cursor-pointer">
+                <i class="fa-solid fa-layer-group text-sm"></i><span>Oxford</span>
+            </button>
+            <button onclick="switchMainTab('oral')" id="mnav-oral" class="shrink-0 min-w-[64px] py-1 px-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500 cursor-pointer">
+                <i class="fa-solid fa-headphones text-sm"></i><span>Oral</span>
+            </button>
+            <button onclick="switchMainTab('writing')" id="mnav-writing" class="shrink-0 min-w-[64px] py-1 px-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500 cursor-pointer">
+                <i class="fa-solid fa-pen-nib text-sm"></i><span>Écriture</span>
+            </button>
+            <button onclick="switchMainTab('calendar')" id="mnav-calendar" class="shrink-0 min-w-[64px] py-1 px-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500 cursor-pointer">
+                <i class="fa-solid fa-calendar-check text-sm"></i><span>Flammes</span>
+            </button>
+            <button onclick="switchMainTab('srs')" id="mnav-srs" class="shrink-0 min-w-[64px] py-1 px-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500 cursor-pointer">
+                <i class="fa-solid fa-brain text-sm"></i><span>SRS</span>
+            </button>
+        </div>
     </nav>
 
-    <!-- CONTENEUR PRINCIPAL -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8">
+    <!-- ===================================================================== -->
+    <!-- CONTENU PRINCIPAL                                                     -->
+    <!-- ===================================================================== -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
 
         <!-- ================================================================= -->
-        <!-- ONGLET 1 : TABLEAU DE BORD CAP B2                                 -->
+        <!-- ONGLET 1 : TABLEAU DE BORD & FEUILLE DE ROUTE A2 → B2             -->
         <!-- ================================================================= -->
         <section id="view-dashboard" class="space-y-6 animate-enter">
-            <!-- 1. BANNIÈRE HERO + OBJECTIF QUOTIDIEN -->
-            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
-                <!-- Carte Cap B2 -->
-                <div class="xl:col-span-7 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-5 sm:p-7 text-white shadow-md flex flex-col justify-between gap-6">
-                    <div class="space-y-2.5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-extrabold">
-                                PARCOURS PERSONNALISÉ A2 → B2
-                            </span>
-                            <span id="dash-level-badge" class="px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-400/30 text-xs font-extrabold text-amber-300">
-                                Niveau actuel : A2+
-                            </span>
-                        </div>
-                        <h2 class="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight leading-snug">
-                            Ta progression globale vers le niveau B2
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
-                            Fiches visuelles structurées, construction active de phrases et vocabulaire Oxford 3000 pour franchir solidement le cap B2.
-                        </p>
-                    </div>
-
-                    <div class="space-y-4">
-                        <div class="space-y-2">
-                            <div class="flex justify-between text-xs font-bold">
-                                <span class="text-slate-300">Progression Cap B2</span>
-                                <span id="dash-b2-percent" class="text-emerald-400 font-extrabold">0%</span>
-                            </div>
-                            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-                                <div id="dash-b2-bar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400 transition-all duration-500" style="width: 4%"></div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-2.5 pt-1">
-                            <button onclick="switchMainTab('srs')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold transition-colors flex items-center gap-2 cursor-pointer shadow-sm">
-                                <i class="fa-solid fa-brain"></i>
-                                <span>Session Révision SRS</span>
-                            </button>
-                            <button onclick="jumpToStudyTarget('mixed')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold transition-colors flex items-center gap-2 cursor-pointer shadow-sm">
-                                <i class="fa-solid fa-trophy"></i>
-                                <span>Défi 12 Temps</span>
-                            </button>
-                            <a href="#roadmap-b2-section" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold transition-colors flex items-center gap-1.5">
-                                <i class="fa-solid fa-map-signs text-sky-300"></i>
-                                <span>Plan de route</span>
-                            </a>
-                        </div>
+            <!-- Bannière Hero & Objectif du jour -->
+            <div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-700 rounded-3xl p-5 sm:p-7 text-white shadow-lg grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-7 space-y-3">
+                    <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-extrabold uppercase tracking-wider">Ton Objectif • Niveau B2 Opérationnel</span>
+                    <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
+                        Continue sur ta lancée ! Chaque session te rapproche de l'aisance en anglais.
+                    </h2>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button onclick="jumpToStudyTarget('tense', 'present-perfect-simple')" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-extrabold text-xs sm:text-sm shadow-sm hover:bg-indigo-50 transition-colors cursor-pointer">
+                            <i class="fa-solid fa-play mr-1.5"></i>Reprendre les 12 Temps
+                        </button>
+                        <button onclick="jumpToStudyTarget('grammar', 'A2', 0)" class="px-4 py-2.5 rounded-xl bg-indigo-500/40 hover:bg-indigo-500/60 border border-white/25 text-white font-bold text-xs sm:text-sm transition-colors cursor-pointer">
+                            Fiches Visuelles Grammaire
+                        </button>
                     </div>
                 </div>
 
                 <!-- Carte Objectif Quotidien & Flammes de la semaine -->
-                <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4">
-                    <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="lg:col-span-5 bg-white/12 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/20 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase text-indigo-100">Objectif du jour (<span id="dash-goal-mins">15</span> min)</span>
+                        <span id="dash-today-mins" class="text-xs font-black bg-white/20 px-2.5 py-0.5 rounded-full">0 / 15 min</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-black/25 rounded-full overflow-hidden">
+                        <div id="dash-daily-bar" class="h-full bg-gradient-to-r from-amber-300 to-orange-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1.5 text-center pt-1" id="dash-week-flames"></div>
+                </div>
+            </div>
+
+            <!-- Simulateur de rythme A2 → B2 & Chasse à l'erreur -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Simulateur de rythme -->
+                <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between">
                         <div>
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-orange-600">Motivation Quotidienne</span>
-                            <h3 class="text-lg font-extrabold text-slate-900 mt-0.5">Objectif du jour & Série 🔥</h3>
+                            <span class="text-xs font-extrabold uppercase text-indigo-600">Planificateur CECRL</span>
+                            <h3 class="text-lg font-extrabold text-slate-900">Simulateur de rythme vers B2</h3>
                         </div>
-                        <select id="daily-goal-select" onchange="setDailyGoalMinutes(this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 bg-slate-50 outline-none cursor-pointer">
-                            <option value="10">10 min / jour</option>
-                            <option value="15" selected>15 min / jour</option>
-                            <option value="20">20 min / jour</option>
-                            <option value="30">30 min / jour</option>
-                        </select>
+                        <span id="pace-target-date" class="px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-extrabold">~6 mois</span>
                     </div>
-
-                    <div class="p-4 rounded-xl bg-orange-50/70 border border-orange-200/80 space-y-2.5">
-                        <div class="flex items-center justify-between text-xs font-bold">
-                            <span class="text-slate-700">Temps actif aujourd'hui :</span>
-                            <span id="dash-today-mins" class="text-orange-700 font-extrabold">0 / 15 min</span>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs font-bold text-slate-600">
+                            <span>Temps d'étude quotidien :</span>
+                            <span id="pace-mins-label" class="text-indigo-600 font-extrabold">30 min / jour</span>
                         </div>
-                        <div class="w-full h-2.5 bg-orange-200/60 rounded-full overflow-hidden">
-                            <div id="dash-today-bar" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-500" style="width: 0%"></div>
-                        </div>
-                        <p class="text-[11px] text-orange-800/80">
-                            Le chronomètre tourne automatiquement pendant tes exercices et allume ta flamme quotidienne.
-                        </p>
+                        <input type="range" min="15" max="90" step="15" value="30" oninput="updateB2PaceSimulator(this.value)" class="w-full accent-indigo-600 cursor-pointer">
                     </div>
-
-                    <div>
-                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 mb-2">
-                            <span>Cette semaine</span>
-                            <button onclick="switchMainTab('calendar')" class="text-indigo-600 hover:underline cursor-pointer">Calendrier complet →</button>
-                        </div>
-                        <div id="dash-week-flames" class="grid grid-cols-7 gap-1.5 text-center"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2. PLAN DE ROUTE INTERACTIF A2 -> B2 & CALCULATEUR DE TEMPS -->
-            <div id="roadmap-b2-section" class="bg-white rounded-2xl border-2 border-indigo-200 p-5 sm:p-6 shadow-xs space-y-6">
-                <div class="border-b border-slate-100 pb-4">
-                    <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-extrabold uppercase">Plan du site & Guide de démarrage</span>
-                    <h3 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">Par où commencer pour atteindre le niveau B2 ?</h3>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                        Selon le cadre officiel CECRL, passer de <strong>A2</strong> à <strong>B2</strong> représente environ <strong>300 heures</strong> de pratique active cumulée.
-                    </p>
+                    <p id="pace-summary-text" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100"></p>
                 </div>
 
-                <!-- Séparation nette : Colonne Gauche (Simulateur + Routine) | Colonne Droite (4 Étapes) -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    <!-- Colonne Gauche (5 colonnes) -->
-                    <div class="lg:col-span-5 space-y-4">
-                        <div class="bg-slate-900 text-white p-4 sm:p-5 rounded-2xl space-y-3.5 shadow-sm">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-extrabold uppercase text-indigo-300">
-                                    <i class="fa-solid fa-calculator mr-1.5"></i>Simulateur de durée B2
-                                </span>
-                                <span class="text-[11px] text-slate-400">Objectif ~300h</span>
-                            </div>
-
-                            <div class="grid grid-cols-3 gap-2" id="pace-selector-btns">
-                                <button onclick="updateB2PaceSimulator(30)" data-pace="30" class="pace-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white cursor-pointer text-center">30 min/j</button>
-                                <button onclick="updateB2PaceSimulator(45)" data-pace="45" class="pace-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-center">45 min/j</button>
-                                <button onclick="updateB2PaceSimulator(60)" data-pace="60" class="pace-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-center">1h / jour</button>
-                            </div>
-
-                            <div class="p-3.5 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-between gap-2">
-                                <div>
-                                    <div class="text-[11px] text-slate-400">Durée estimée vers B2 :</div>
-                                    <div id="b2-estimated-duration" class="text-lg sm:text-xl font-black text-emerald-400">~ 8 à 9 mois</div>
-                                </div>
-                                <div id="b2-estimated-details" class="text-right text-[11px] text-slate-300 font-semibold">
-                                    3h30 / semaine<br>Rythme régulier
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="p-4 sm:p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-1">
-                                <span class="text-xs font-black uppercase text-indigo-900">
-                                    <i class="fa-solid fa-stopwatch mr-1.5"></i>Routine quotidienne type
-                                </span>
-                                <span id="routine-badge-label" class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[11px] font-extrabold">Format 30 min / jour</span>
-                            </div>
-                            <div id="daily-routine-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 text-xs">
-                                <!-- Rempli dynamiquement par updateB2PaceSimulator -->
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Colonne Droite (7 colonnes) : Les 4 Étapes du parcours -->
-                    <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Phase 1 -->
-                        <div class="p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/30 h-full flex flex-col justify-between gap-3">
-                            <div class="space-y-1.5">
-                                <div class="flex items-center justify-between gap-1">
-                                    <span class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold">PHASE 1 • Sem. 1 à 4</span>
-                                    <span class="text-[11px] font-bold text-emerald-800">Bases A2</span>
-                                </div>
-                                <h4 class="font-extrabold text-sm sm:text-base text-slate-900">Verrouiller le passé et les quantités</h4>
-                                <p class="text-xs text-slate-600 leading-relaxed">
-                                    Élimine les fautes de base : <strong>Past Simple</strong>, <strong>Past Continuous</strong>, <strong>There was/were</strong>, <strong>Countable/Uncountable</strong> et tes premiers mots <strong>Oxford A2</strong>.
-                                </p>
-                            </div>
-                            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-emerald-200/60">
-                                <button onclick="jumpToStudyTarget('tense', 'past-simple')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-300 text-[11px] font-bold cursor-pointer transition-colors">
-                                    1. Past Simple →
-                                </button>
-                                <button onclick="jumpToStudyTarget('grammar', 'A2', 0)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-300 text-[11px] font-bold cursor-pointer transition-colors">
-                                    2. Grammaire A2 →
-                                </button>
-                                <button onclick="jumpToStudyTarget('oxford', 'A2')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-300 text-[11px] font-bold cursor-pointer transition-colors">
-                                    3. Oxford A2 →
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Phase 2 -->
-                        <div class="p-4 rounded-2xl border-2 border-sky-200 bg-sky-50/30 h-full flex flex-col justify-between gap-3">
-                            <div class="space-y-1.5">
-                                <div class="flex items-center justify-between gap-1">
-                                    <span class="px-2.5 py-0.5 rounded-md bg-sky-600 text-white text-[10px] font-extrabold">PHASE 2 • Mois 2 à 3</span>
-                                    <span class="text-[11px] font-bold text-sky-800">Cap Niveau B1</span>
-                                </div>
-                                <h4 class="font-extrabold text-sm sm:text-base text-slate-900">Present Perfect, Relatives & Hypothèses</h4>
-                                <p class="text-xs text-slate-600 leading-relaxed">
-                                    Le vrai déclic : distinguer <strong>Present Perfect vs Past Simple</strong>, <strong>for / since</strong>, les <strong>Conditionnels 1 & 2</strong>, la voix passive et le vocabulaire <strong>Oxford B1</strong>.
-                                </p>
-                            </div>
-                            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-sky-200/60">
-                                <button onclick="jumpToStudyTarget('tense', 'present-perfect-simple')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-sky-600 text-sky-800 hover:text-white border border-sky-300 text-[11px] font-bold cursor-pointer transition-colors">
-                                    1. Present Perfect →
-                                </button>
-                                <button onclick="jumpToStudyTarget('grammar', 'B1', 0)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-sky-600 text-sky-800 hover:text-white border border-sky-300 text-[11px] font-bold cursor-pointer transition-colors">
-                                    2. Grammaire B1 →
-                                </button>
-                                <button onclick="jumpToStudyTarget('oxford', 'B1')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-sky-600 text-sky-800 hover:text-white border border-sky-300 text-[11px] font-bold cursor-pointer transition-colors">
-                                    3. Oxford B1 →
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Phase 3 -->
-                        <div class="p-4 rounded-2xl border-2 border-indigo-200 bg-indigo-50/30 h-full flex flex-col justify-between gap-3">
-                            <div class="space-y-1.5">
-                                <div class="flex items-center justify-between gap-1">
-                                    <span class="px-2.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-extrabold">PHASE 3 • Mois 4 à 6</span>
-                                    <span class="text-[11px] font-bold text-indigo-800">Transition B2</span>
-                                </div>
-                                <h4 class="font-extrabold text-sm sm:text-base text-slate-900">Temps composés, Regrets & Nuances</h4>
-                                <p class="text-xs text-slate-600 leading-relaxed">
-                                    Passe au niveau supérieur : <strong>Past Perfect</strong>, <strong>Future Perfect</strong>, <strong>Conditionnel Type 3</strong>, <strong>Modaux au passé (should have)</strong> et mots <strong>Oxford B2</strong>.
-                                </p>
-                            </div>
-                            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-indigo-200/60">
-                                <button onclick="jumpToStudyTarget('tense', 'future-perfect')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-600 text-indigo-800 hover:text-white border border-indigo-300 text-[11px] font-bold cursor-pointer transition-colors">
-                                    1. Temps B2 →
-                                </button>
-                                <button onclick="jumpToStudyTarget('grammar', 'B2', 2)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-600 text-indigo-800 hover:text-white border border-indigo-300 text-[11px] font-bold cursor-pointer transition-colors">
-                                    2. Grammaire B2 →
-                                </button>
-                                <button onclick="jumpToStudyTarget('oxford', 'B2')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-600 text-indigo-800 hover:text-white border border-indigo-300 text-[11px] font-bold cursor-pointer transition-colors">
-                                    3. Oxford B2 →
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Phase 4 -->
-                        <div class="p-4 rounded-2xl border-2 border-amber-200 bg-amber-50/40 h-full flex flex-col justify-between gap-3">
-                            <div class="space-y-1.5">
-                                <div class="flex items-center justify-between gap-1">
-                                    <span class="px-2.5 py-0.5 rounded-md bg-amber-500 text-slate-950 text-[10px] font-extrabold">PHASE 4 • Mois 6+</span>
-                                    <span class="text-[11px] font-bold text-amber-800">Validation B2</span>
-                                </div>
-                                <h4 class="font-extrabold text-sm sm:text-base text-slate-900">Automatisation & Immersion VO</h4>
-                                <p class="text-xs text-slate-600 leading-relaxed">
-                                    Mélange tous les temps dans le <strong>Défi Final</strong>, rédige des textes argumentés corrigés par l'IA et regarde des dessins animés B2 en VO anglaise.
-                                </p>
-                            </div>
-                            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-amber-200/60">
-                                <button onclick="jumpToStudyTarget('mixed')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-500 text-amber-900 hover:text-slate-950 border border-amber-300 text-[11px] font-bold cursor-pointer transition-colors">
-                                    🏆 Défi Temps →
-                                </button>
-                                <button onclick="switchMainTab('writing')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-500 text-amber-900 hover:text-slate-950 border border-amber-300 text-[11px] font-bold cursor-pointer transition-colors">
-                                    ✍️ Atelier IA →
-                                </button>
-                                <button onclick="switchMainTab('oral')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-500 text-amber-900 hover:text-slate-950 border border-amber-300 text-[11px] font-bold cursor-pointer transition-colors">
-                                    🎬 Netflix VO →
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. GRILLE DES 4 COMPÉTENCES CLÉS (HAUTEURS UNIFORMES) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
-                <div onclick="switchMainTab('conjugation')" class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer h-full flex flex-col justify-between gap-4">
-                    <div class="space-y-2.5">
-                        <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
-                            <i class="fa-solid fa-clock-rotate-left"></i>
-                        </div>
-                        <h3 class="font-extrabold text-slate-900">12 Temps (Fiches 3 colonnes)</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Mise en page cahier ligné Affirmatif / Négatif / Interrogatif avec rappels 2e et 3e colonnes + Défi Final.</p>
-                    </div>
-                    <span class="text-xs font-extrabold text-indigo-600">Ouvrir la conjugaison →</span>
-                </div>
-
-                <div onclick="switchMainTab('grammar')" class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer h-full flex flex-col justify-between gap-4">
-                    <div class="space-y-2.5">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
-                            <i class="fa-solid fa-sitemap"></i>
-                        </div>
-                        <h3 class="font-extrabold text-slate-900">Grammaire A1 → C2 (65 fiches)</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Fiches visuelles encadrées avec tableaux matriciels + / - / ?, schémas d'inversion FR ↔ EN et alertes ⚠️.</p>
-                    </div>
-                    <span class="text-xs font-extrabold text-emerald-600">Explorer les chapitres →</span>
-                </div>
-
-                <div onclick="switchMainTab('vocabulary')" class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer h-full flex flex-col justify-between gap-4">
-                    <div class="space-y-2.5">
-                        <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg">
-                            <i class="fa-solid fa-book-bookmark"></i>
-                        </div>
-                        <h3 class="font-extrabold text-slate-900">Vocabulaire Oxford 3000</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Mots indispensables A2, B1 et B2 avec écoute audio naturelle, YouGlish et atelier de phrases sous contrainte.</p>
-                    </div>
-                    <span class="text-xs font-extrabold text-sky-600">Pratiquer le vocabulaire →</span>
-                </div>
-
-                <div onclick="switchMainTab('oral')" class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer h-full flex flex-col justify-between gap-4">
-                    <div class="space-y-2.5">
-                        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
-                            <i class="fa-solid fa-headphones"></i>
-                        </div>
-                        <h3 class="font-extrabold text-slate-900">Oral & Dessins Animés Netflix</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Dialogues interactifs (vitesse normale ou lente 0.75x), studio micro et catalogue animation Netflix A2 → B2.</p>
-                    </div>
-                    <span class="text-xs font-extrabold text-rose-600">Passer à l'oral →</span>
-                </div>
-            </div>
-
-            <!-- 4. DÉFI RÉFLEXE (CHASSE À L'ERREUR) + SAUVEGARDE & APP MOBILE -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                <!-- Chasse à l'erreur francophone -->
-                <div class="lg:col-span-7 bg-white rounded-2xl border-2 border-amber-300/90 p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
+                <!-- Mini-défi Chasse à l'erreur -->
+                <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
                         <div>
-                            <span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-extrabold">RÉFLEXE ANTI-CALQUE FRANÇAIS</span>
-                            <h3 class="text-lg font-extrabold text-slate-900 mt-1">Chasse à l'erreur : Corrige cette phrase fautive</h3>
+                            <span class="text-xs font-extrabold uppercase text-amber-600">Réflexe Anti-Fautes</span>
+                            <h3 class="text-lg font-extrabold text-slate-900">Chasse à l'erreur francophone</h3>
                         </div>
-                        <button onclick="nextErrorHuntQuestion()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer shrink-0">
-                            <i class="fa-solid fa-shuffle mr-1"></i>Autre phrase
+                        <button onclick="nextErrorHuntQuestion()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
+                            Autre phrase →
                         </button>
                     </div>
                     <div id="error-hunt-box" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- Parcours par étapes + Bloc Synchro GitHub -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Étapes clés A2 -> B2 -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-extrabold text-slate-900">Feuille de route vers B2</h3>
+                        <span id="dash-mastery-badge" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">0 maîtrisés</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <button onclick="jumpToStudyTarget('tense', 'present-perfect-simple')" class="p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 text-left space-y-1 transition-all cursor-pointer">
+                            <span class="font-extrabold text-indigo-600">Étape 1 • Temps clés</span>
+                            <p class="font-bold text-slate-900 text-sm">Present Perfect vs Prétérit</p>
+                            <p class="text-slate-500">Maîtriser la différence bilan / action datée.</p>
+                        </button>
+                        <button onclick="jumpToStudyTarget('grammar', 'B1', 7)" class="p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 text-left space-y-1 transition-all cursor-pointer">
+                            <span class="font-extrabold text-violet-600">Étape 2 • Hypothèses</span>
+                            <p class="font-bold text-slate-900 text-sm">Conditionnels Types 1, 2 & 3</p>
+                            <p class="text-slate-500">Exprimer des conditions réelles, imaginaires ou passées.</p>
+                        </button>
+                        <button onclick="jumpToStudyTarget('oxford', 'B2')" class="p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 text-left space-y-1 transition-all cursor-pointer">
+                            <span class="font-extrabold text-sky-600">Étape 3 • Lexique</span>
+                            <p class="font-bold text-slate-900 text-sm">Vocabulaire Oxford 3000 B2</p>
+                            <p class="text-slate-500">Remplacer les mots basiques par des termes précis.</p>
+                        </button>
+                        <button onclick="jumpToStudyTarget('mixed')" class="p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 text-left space-y-1 transition-all cursor-pointer">
+                            <span class="font-extrabold text-amber-600">Étape 4 • Examen blanc</span>
+                            <p class="font-bold text-slate-900 text-sm">Défi Final 12 Temps Mélangés</p>
+                            <p class="text-slate-500">Valider tes réflexes en conditions réelles.</p>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Bloc Sauvegarde Locale & Installation Mobile -->
                 <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4">
                     <div class="space-y-2">
-                        <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-extrabold">SYNCHRONISATION & MOBILE</span>
-                        <h3 class="text-lg font-extrabold text-slate-900">Sauvegarde & App Téléphone</h3>
+                        <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-extrabold">SYNCHRO PC ↔ TÉLÉPHONE</span>
+                        <h3 class="text-lg font-extrabold text-slate-900">Synchro GitHub & QR Code</h3>
                         <p class="text-xs text-slate-500 leading-relaxed">
-                            Tes progrès sont enregistrés automatiquement sur cet appareil. Exporte ton fichier JSON pour transférer ta progression entre ton PC et ton téléphone.
+                            0 octet utilisé sur ton iCloud/Drive ! Synchronise automatiquement tes XP, flammes et révisions entre ton PC et ton téléphone via ton compte GitHub.
                         </p>
                     </div>
                     <div class="space-y-2.5 pt-2 border-t border-slate-100">
+                        <button onclick="openSyncModal()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-brands fa-github text-emerald-400"></i>
+                            <span>Configurer la Synchro GitHub / QR Code</span>
+                        </button>
                         <div class="grid grid-cols-2 gap-2">
-                            <button onclick="exportProgressJSON()" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
-                                <i class="fa-solid fa-download text-emerald-400"></i>
-                                <span>Exporter JSON</span>
+                            <button onclick="exportProgressJSON()" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-download text-slate-500"></i>
+                                <span>Export JSON</span>
                             </button>
-                            <label class="py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                            <label class="py-2 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                                 <i class="fa-solid fa-upload"></i>
-                                <span>Importer JSON</span>
+                                <span>Import JSON</span>
                                 <input type="file" id="import-json-input" accept=".json" onchange="importProgressJSON(event)" class="hidden">
                             </label>
                         </div>
-                        <button onclick="openModal('modal-pwa')" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer">
-                            <i class="fa-solid fa-mobile-screen-button text-indigo-600"></i>
-                            <span>Installer sur l'écran d'accueil (iOS / Android)</span>
-                        </button>
                     </div>
                 </div>
             </div>
@@ -938,6 +715,80 @@
             </div>
             <div class="flex justify-end">
                 <button onclick="closeModal('modal-pwa')" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs cursor-pointer">Compris !</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE 3 : SYNCHRONISATION AUTOMATIQUE GITHUB GIST & QR CODE          -->
+    <!-- ===================================================================== -->
+    <div id="modal-github-sync" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5 animate-enter my-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-brands fa-github text-slate-900 text-xl"></i> Synchro Auto PC ↔ Téléphone (0 Mo iCloud)
+                </h3>
+                <button onclick="closeModal('modal-github-sync')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Section 1 : Synchro Automatique GitHub Gist -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+                        Option 1 • Automatique via ton compte GitHub
+                    </span>
+                    <span id="gh-sync-last-time" class="text-[11px] font-semibold text-slate-400">Non connecté</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Tes progrès (moins de 15 Ko) sont enregistrés dans un <strong>Gist privé GitHub</strong> invisible. Dès que tu valides un exercice sur ton PC, il se met à jour tout seul sur ton téléphone !
+                </p>
+
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-700">1. Ton Token GitHub (avec uniquement la case <code>gist</code> cochée) :</label>
+                    <input type="password" id="gh-token-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full p-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-500 outline-none font-mono text-xs">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-700">2. ID du coffre (Gist ID) — <span class="font-normal text-slate-500">laisse vide sur ton 1er appareil, il sera créé automatiquement !</span></label>
+                    <div class="flex gap-2">
+                        <input type="text" id="gh-gist-id-input" placeholder="Créé automatiquement au 1er clic..." class="flex-1 p-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-500 outline-none font-mono text-xs">
+                        <button onclick="copyGistIdToClipboard()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer" title="Copier l'ID">
+                            <i class="fa-solid fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button onclick="disconnectGitHubSync()" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">Déconnecter</button>
+                    <div class="flex gap-2">
+                        <button onclick="pullFromGitHubGist(true)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs cursor-pointer">
+                            <i class="fa-solid fa-cloud-arrow-down mr-1"></i>Charger depuis GitHub
+                        </button>
+                        <button id="btn-gh-save-sync" onclick="connectAndPushGitHubGist()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer shadow-xs">
+                            <i class="fa-solid fa-rotate mr-1"></i>Activer & Synchroniser
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2 : Transfert Rapide par QR Code -->
+            <div class="pt-4 border-t border-slate-200 space-y-3">
+                <span class="text-xs font-extrabold uppercase text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-200">
+                    Option 2 • QR Code Express (sans aucun compte)
+                </span>
+                <p class="text-xs text-slate-600">
+                    Scanne ce QR Code avec l'appareil photo de ton téléphone pour ouvrir ton site avec tes XP, flammes et réglages déjà chargés :
+                </p>
+                <div class="flex flex-col sm:flex-row items-center gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    <div id="sync-qrcode-box" class="bg-white p-2 rounded-lg border border-slate-200 shrink-0 min-w-[128px] min-h-[128px] flex items-center justify-center"></div>
+                    <div class="space-y-2 text-xs text-slate-600">
+                        <p class="font-bold text-slate-900">Comment ça marche ?</p>
+                        <p>1. Ouvre l'appareil photo de ton téléphone et vise ce QR Code.</p>
+                        <p>2. Appuie sur le lien jaune qui s'affiche : ton téléphone récupère instantanément ta progression (et même ta configuration GitHub si tu l'as activée !).</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -1863,6 +1714,86 @@
             updateAllStatsUI();
         }
 
+        function recalculateStreak() {
+            const goalSec = state.dailyGoalMinutes * 60;
+            let count = 0;
+            const d = new Date();
+            if ((state.dailySecondsMap[getTodayKey(d)] || 0) < goalSec) {
+                d.setDate(d.getDate() - 1);
+            }
+            while ((state.dailySecondsMap[getTodayKey(d)] || 0) >= goalSec) {
+                count++;
+                d.setDate(d.getDate() - 1);
+            }
+            state.streak = count;
+            if (count > state.bestStreak) state.bestStreak = count;
+        }
+
+        function updateAllStatsUI() {
+            const hdrStreak = document.getElementById('hdr-streak');
+            const hdrXp = document.getElementById('hdr-xp');
+            if (hdrStreak) hdrStreak.textContent = state.streak;
+            if (hdrXp) hdrXp.textContent = window.innerWidth < 640 ? `${state.xp}` : `${state.xp} XP`;
+
+            const tk = getTodayKey();
+            const todayMins = Math.floor((state.dailySecondsMap[tk] || 0) / 60);
+            const pct = Math.min(100, Math.round((todayMins / state.dailyGoalMinutes) * 100));
+            const goalMinsEl = document.getElementById('dash-goal-mins');
+            const todayMinsEl = document.getElementById('dash-today-mins');
+            const dailyBarEl = document.getElementById('dash-daily-bar');
+            const masteryBadge = document.getElementById('dash-mastery-badge');
+
+            if (goalMinsEl) goalMinsEl.textContent = state.dailyGoalMinutes;
+            if (todayMinsEl) todayMinsEl.textContent = `${todayMins} / ${state.dailyGoalMinutes} min`;
+            if (dailyBarEl) dailyBarEl.style.width = `${pct}%`;
+            if (masteryBadge) masteryBadge.textContent = `${state.masteredItems.length} maîtrisés`;
+
+            renderDashboardWeekFlames();
+        }
+
+        function recordActivity(label, xpEarned = 10, masteryId = null) {
+            state.xp += xpEarned;
+            if (masteryId && !state.masteredItems.includes(masteryId)) {
+                state.masteredItems.push(masteryId);
+            }
+            const now = new Date();
+            state.activityLog.unshift({
+                label,
+                xp: xpEarned,
+                date: now.toLocaleDateString('fr-FR'),
+                time: now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+            });
+            saveProgress();
+        }
+
+        function logMistakeToNotebook(category, userAnswer, expectedAnswer, tip) {
+            state.errorNotebook.unshift({
+                category,
+                userAnswer,
+                expectedAnswer,
+                tip,
+                date: new Date().toLocaleDateString('fr-FR')
+            });
+            saveProgress();
+        }
+
+        function updateB2PaceSimulator(minsPerDay) {
+            const mins = parseInt(minsPerDay, 10) || 30;
+            const totalHoursNeeded = 180; // ~180h de pratique ciblée A2 -> B2
+            const days = Math.ceil((totalHoursNeeded * 60) / mins);
+            const months = Math.max(1, Math.round(days / 30));
+
+            const labelEl = document.getElementById('pace-mins-label');
+            const dateEl = document.getElementById('pace-target-date');
+            const summaryEl = document.getElementById('pace-summary-text');
+
+            if (labelEl) labelEl.textContent = `${mins} min / jour`;
+            if (dateEl) dateEl.textContent = `~${months} mois`;
+            if (summaryEl) {
+                summaryEl.innerHTML = `À raison de <strong>${mins} minutes par jour</strong>, tu atteindras le niveau <strong>B2 opérationnel</strong> en environ <strong>${months} mois</strong> (${days} jours d'entraînement régulier).`;
+            }
+        }
+
         function saveProgress() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -1878,139 +1809,228 @@
                 }));
             } catch (e) { console.warn(e); }
             updateAllStatsUI();
-        }
-
-        function recalculateStreak() {
-            const goalSec = state.dailyGoalMinutes * 60;
-            let count = 0;
-            const d = new Date();
-            const todayKey = getTodayKey(d);
-            if ((state.dailySecondsMap[todayKey] || 0) >= goalSec) count++;
-            d.setDate(d.getDate() - 1);
-            while (true) {
-                const k = getTodayKey(d);
-                if ((state.dailySecondsMap[k] || 0) >= goalSec) {
-                    count++;
-                    d.setDate(d.getDate() - 1);
-                } else {
-                    break;
-                }
-            }
-            state.streak = count;
-            if (count > state.bestStreak) state.bestStreak = count;
-        }
-
-        function recordActivity(label, xpGain = 0, itemId = null) {
-            state.xp += xpGain;
-            if (itemId && !state.masteredItems.includes(itemId)) state.masteredItems.push(itemId);
-            const now = new Date();
-            state.activityLog.unshift({
-                date: getTodayKey(now),
-                time: now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
-                label,
-                xp: xpGain
-            });
-            const tk = getTodayKey(now);
-            state.dailySecondsMap[tk] = (state.dailySecondsMap[tk] || 0) + 45;
-            recalculateStreak();
-            saveProgress();
-        }
-
-        function logMistakeToNotebook(category, userAnswer, expectedAnswer, tip) {
-            state.errorNotebook.unshift({
-                date: new Date().toLocaleDateString('fr-FR'),
-                category,
-                userAnswer,
-                expectedAnswer,
-                tip
-            });
-            saveProgress();
-        }
-
-        function updateAllStatsUI() {
-            document.getElementById('header-xp-count').textContent = state.xp;
-            document.getElementById('header-flame-count').textContent = state.streak;
-
-            const todayKey = getTodayKey();
-            const todaySec = state.dailySecondsMap[todayKey] || 0;
-            const todayMins = Math.floor(todaySec / 60);
-            const headerTimeEl = document.getElementById('header-today-time');
-            if (headerTimeEl) headerTimeEl.textContent = `${todayMins}m`;
-            const goalMins = state.dailyGoalMinutes;
-            const pctToday = Math.min(100, Math.round((todaySec / (goalMins * 60)) * 100));
-
-            document.getElementById('daily-goal-select').value = String(goalMins);
-            document.getElementById('dash-today-mins').textContent = `${todayMins} / ${goalMins} min ${pctToday >= 100 ? '🔥' : ''}`;
-            document.getElementById('dash-today-bar').style.width = `${pctToday}%`;
-
-            const totalUnits = 12 + 65 + 24;
-            const doneUnits = state.masteredItems.length + state.practicedOxford.length;
-            const b2Pct = Math.min(100, Math.max(4, Math.round((doneUnits / totalUnits) * 100)));
-            document.getElementById('dash-b2-percent').textContent = `${b2Pct}%`;
-            document.getElementById('dash-b2-bar').style.width = `${b2Pct}%`;
-            document.getElementById('dash-level-badge').textContent = b2Pct >= 75 ? 'Niveau estimé : B2' : b2Pct >= 35 ? 'Niveau estimé : B1' : 'Niveau estimé : A2+';
-
-            const now = Date.now();
-            const dueCount = state.srsCards.filter(c => (c.nextReview || 0) <= now).length;
-            document.getElementById('badge-srs-due').textContent = dueCount;
-
-            renderDashboardWeekFlames();
-        }
-
-        function setDailyGoalMinutes(mins) {
-            state.dailyGoalMinutes = parseInt(mins, 10) || 15;
-            recalculateStreak();
-            saveProgress();
-            renderCalendarView();
-            showToast(`Objectif fixé à ${state.dailyGoalMinutes} min/jour`, "fa-fire text-orange-400");
+            scheduleAutoGitHubPush();
         }
 
         /**
-         * SIMULATEUR DE TEMPS POUR ATTEINDRE B2 + RACCOURCIS DU PLAN DE ROUTE
+         * SYNCHRONISATION AUTOMATIQUE VIA GITHUB GIST (0 OCTET SUR ICLOUD) & QR CODE
          */
-        function updateB2PaceSimulator(minsPerDay) {
-            document.querySelectorAll('.pace-btn').forEach(btn => {
-                const active = parseInt(btn.dataset.pace, 10) === minsPerDay;
-                btn.className = active
-                    ? "pace-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white cursor-pointer"
-                    : "pace-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer";
-            });
+        let ghAutoSyncTimeout = null;
 
-            const durationEl = document.getElementById('b2-estimated-duration');
-            const detailsEl = document.getElementById('b2-estimated-details');
-            const badgeEl = document.getElementById('routine-badge-label');
-            const routineGrid = document.getElementById('daily-routine-breakdown');
+        function getGitHubSyncConfig() {
+            return {
+                token: (localStorage.getItem('em_gh_token') || '').trim(),
+                gistId: (localStorage.getItem('em_gh_gist_id') || '').trim()
+            };
+        }
 
-            if (minsPerDay === 30) {
-                durationEl.textContent = "~ 8 à 9 mois";
-                detailsEl.textContent = "3h30 / semaine • Rythme régulier";
-                badgeEl.textContent = "Format 30 min / jour";
-                routineGrid.innerHTML = `
-                    <div class="p-2.5 rounded-xl bg-white border border-indigo-100"><strong>1. 5 min</strong> — Révisions SRS & Carnet d'erreurs</div>
-                    <div class="p-2.5 rounded-xl bg-white border border-indigo-100"><strong>2. 10 min</strong> — 1 fiche Temps ou Grammaire + exos</div>
-                    <div class="p-2.5 rounded-xl bg-white border border-indigo-100"><strong>3. 10 min</strong> — 2 phrases avec mots Oxford 3000</div>
-                    <div class="p-2.5 rounded-xl bg-white border border-indigo-100"><strong>4. 5 min</strong> — 1 dialogue audio ou 1 épisode Netflix</div>
-                `;
-            } else if (minsPerDay === 45) {
-                durationEl.textContent = "~ 6 à 7 mois";
-                detailsEl.textContent = "5h15 / semaine • Progression soutenue";
-                badgeEl.textContent = "Format 45 min / jour";
-                routineGrid.innerHTML = `
-                    <div class="p-2.5 rounded-xl bg-white border border-indigo-100"><strong>1. 5 min</strong> — Flashcards SRS du jour</div>
-                    <div class="p-2.5 rounded-xl bg-white border border-indigo-100"><strong>2. 15 min</strong> — Conjugaison + Grammaire active</div>
-                    <div class="p-2.5 rounded-xl bg-white border border-indigo-100"><strong>3. 10 min</strong> — Vocabulaire Oxford 3000 (mode duo)</div>
-                    <div class="p-2.5 rounded-xl bg-white border border-indigo-100"><strong>4. 15 min</strong> — Dialogue audio + Dessin animé VO</div>
-                `;
+        function updateGitHubSyncBadge(statusText = null) {
+            const btn = document.getElementById('btn-github-sync-status');
+            const cfg = getGitHubSyncConfig();
+            if (!btn) return;
+            if (cfg.token && cfg.gistId) {
+                btn.className = "w-8 h-8 md:w-auto md:h-auto flex items-center justify-center gap-1.5 md:px-2.5 md:py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold transition-colors cursor-pointer";
+                btn.innerHTML = `<i class="fa-brands fa-github text-emerald-700"></i><span class="hidden md:inline">${statusText || 'Synchro OK ✓'}</span>`;
             } else {
-                durationEl.textContent = "~ 5 à 6 mois";
-                detailsEl.textContent = "7h00 / semaine • Immersion accélérée";
-                badgeEl.textContent = "Format 1h / jour";
-                routineGrid.innerHTML = `
-                    <div class="p-2.5 rounded-xl bg-white border border-indigo-100"><strong>1. 10 min</strong> — Révisions SRS & Chasse à l'erreur</div>
-                    <div class="p-2.5 rounded-xl bg-white border border-indigo-100"><strong>2. 15 min</strong> — Leçon & exercices infinis Temps/Grammaire</div>
-                    <div class="p-2.5 rounded-xl bg-white border border-indigo-100"><strong>3. 15 min</strong> — Rédaction Atelier IA + Oxford 3000</div>
-                    <div class="p-2.5 rounded-xl bg-white border border-indigo-100"><strong>4. 20 min</strong> — 1 épisode de dessin animé Netflix en VO</div>
-                `;
+                btn.className = "w-8 h-8 md:w-auto md:h-auto flex items-center justify-center gap-1.5 md:px-2.5 md:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer";
+                btn.innerHTML = `<i class="fa-brands fa-github text-slate-800"></i><span class="hidden md:inline">Synchro GitHub</span>`;
+            }
+        }
+
+        function openSyncModal() {
+            const cfg = getGitHubSyncConfig();
+            document.getElementById('gh-token-input').value = cfg.token;
+            document.getElementById('gh-gist-id-input').value = cfg.gistId;
+            const last = localStorage.getItem('em_gh_last_sync');
+            document.getElementById('gh-sync-last-time').textContent = last ? `Dernière synchro : ${last}` : (cfg.gistId ? 'Prêt' : 'Non connecté');
+            openModal('modal-github-sync');
+            generateSyncQRCode();
+        }
+
+        function copyGistIdToClipboard() {
+            const inp = document.getElementById('gh-gist-id-input');
+            if (!inp.value) return;
+            inp.select();
+            document.execCommand('copy');
+            showToast("ID du coffre GitHub copié !", "fa-copy text-emerald-400");
+        }
+
+        function scheduleAutoGitHubPush() {
+            const cfg = getGitHubSyncConfig();
+            if (!cfg.token || !cfg.gistId) return;
+            clearTimeout(ghAutoSyncTimeout);
+            ghAutoSyncTimeout = setTimeout(() => {
+                pushToGitHubGist(false);
+            }, 3500);
+        }
+
+        async function connectAndPushGitHubGist() {
+            const token = document.getElementById('gh-token-input').value.trim();
+            const gistId = document.getElementById('gh-gist-id-input').value.trim();
+            if (!token) {
+                showToast("Colle ton Token GitHub (avec la case 'gist' cochée).", "fa-triangle-exclamation text-amber-400");
+                return;
+            }
+            localStorage.setItem('em_gh_token', token);
+            if (gistId) localStorage.setItem('em_gh_gist_id', gistId);
+
+            const btn = document.getElementById('btn-gh-save-sync');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i>Synchro...`;
+            await pushToGitHubGist(true);
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-rotate mr-1"></i>Activer & Synchroniser`;
+            generateSyncQRCode();
+        }
+
+        async function pushToGitHubGist(notifyUser = false) {
+            const cfg = getGitHubSyncConfig();
+            if (!cfg.token) return;
+
+            const payloadContent = localStorage.getItem(STORAGE_KEY) || '{}';
+            const body = {
+                description: "EnglishMaster Pro - Sauvegarde personnelle automatique",
+                public: false,
+                files: {
+                    "englishmaster-progress.json": { content: payloadContent }
+                }
+            };
+
+            try {
+                const isUpdate = Boolean(cfg.gistId);
+                const url = isUpdate ? `https://api.github.com/gists/${cfg.gistId}` : `https://api.github.com/gists`;
+                const res = await fetch(url, {
+                    method: isUpdate ? 'PATCH' : 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${cfg.token}`,
+                        'Accept': 'application/vnd.github+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(body)
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data.id) {
+                    localStorage.setItem('em_gh_gist_id', data.id);
+                    const idInput = document.getElementById('gh-gist-id-input');
+                    if (idInput) idInput.value = data.id;
+                }
+                const nowStr = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                localStorage.setItem('em_gh_last_sync', nowStr);
+                const timeEl = document.getElementById('gh-sync-last-time');
+                if (timeEl) timeEl.textContent = `Synchronisé à ${nowStr}`;
+                updateGitHubSyncBadge('Synchro OK ✓');
+                if (notifyUser) showToast("Progression synchronisée sur ton GitHub !", "fa-circle-check text-emerald-400");
+            } catch (err) {
+                updateGitHubSyncBadge('Erreur Synchro');
+                if (notifyUser) showToast("Token GitHub invalide ou case 'gist' non cochée.", "fa-triangle-exclamation text-rose-400");
+            }
+        }
+
+        async function pullFromGitHubGist(notifyUser = false) {
+            const tokenInput = document.getElementById('gh-token-input');
+            const idInput = document.getElementById('gh-gist-id-input');
+            if (tokenInput && tokenInput.value.trim()) localStorage.setItem('em_gh_token', tokenInput.value.trim());
+            if (idInput && idInput.value.trim()) localStorage.setItem('em_gh_gist_id', idInput.value.trim());
+
+            const cfg = getGitHubSyncConfig();
+            if (!cfg.token || !cfg.gistId) {
+                if (notifyUser) showToast("Renseigne le Token GitHub et l'ID du coffre.", "fa-triangle-exclamation text-amber-400");
+                return;
+            }
+            try {
+                const res = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${cfg.token}`,
+                        'Accept': 'application/vnd.github+json'
+                    }
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const fileContent = data?.files?.["englishmaster-progress.json"]?.content;
+                if (fileContent) {
+                    const remoteData = JSON.parse(fileContent);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteData));
+                    loadProgress();
+                    renderCalendarView();
+                    renderConjugationSidebar();
+                    renderGrammarChaptersList();
+                    renderOxfordGrid();
+                    renderSRSView();
+                    const nowStr = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                    localStorage.setItem('em_gh_last_sync', nowStr);
+                    updateGitHubSyncBadge('Synchro OK ✓');
+                    if (notifyUser) showToast("Progression récupérée depuis GitHub !", "fa-cloud-arrow-down text-emerald-400");
+                }
+            } catch (err) {
+                if (notifyUser) showToast("Impossible de charger depuis GitHub.", "fa-triangle-exclamation text-rose-400");
+            }
+        }
+
+        function disconnectGitHubSync() {
+            localStorage.removeItem('em_gh_token');
+            localStorage.removeItem('em_gh_gist_id');
+            localStorage.removeItem('em_gh_last_sync');
+            document.getElementById('gh-token-input').value = '';
+            document.getElementById('gh-gist-id-input').value = '';
+            document.getElementById('gh-sync-last-time').textContent = 'Déconnecté';
+            updateGitHubSyncBadge();
+            showToast("Synchronisation GitHub désactivée sur cet appareil.", "fa-unlink text-slate-400");
+        }
+
+        function generateSyncQRCode() {
+            const box = document.getElementById('sync-qrcode-box');
+            if (!box || typeof QRCode === 'undefined') return;
+            box.innerHTML = '';
+            const cfg = getGitHubSyncConfig();
+            const compactState = {
+                xp: state.xp,
+                bestStreak: state.bestStreak,
+                dailyGoalMinutes: state.dailyGoalMinutes,
+                dailySecondsMap: state.dailySecondsMap,
+                masteredItems: state.masteredItems,
+                practicedOxford: state.practicedOxford,
+                ghToken: cfg.token,
+                ghGistId: cfg.gistId,
+                geminiKey: getGeminiApiKey()
+            };
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(compactState))));
+            const baseUrl = window.location.href.split('#')[0];
+            const shareUrl = `${baseUrl}#sync=${encoded}`;
+            new QRCode(box, {
+                text: shareUrl,
+                width: 128,
+                height: 128,
+                colorDark: "#0f172a",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.L
+            });
+        }
+
+        function checkIncomingURLSync() {
+            const hash = window.location.hash || '';
+            if (!hash.startsWith('#sync=')) return;
+            try {
+                const encoded = hash.slice(6);
+                const decoded = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+                const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+                const merged = {
+                    ...existing,
+                    xp: Math.max(existing.xp || 0, decoded.xp || 0),
+                    bestStreak: Math.max(existing.bestStreak || 0, decoded.bestStreak || 0),
+                    dailyGoalMinutes: decoded.dailyGoalMinutes || existing.dailyGoalMinutes || 15,
+                    dailySecondsMap: { ...(existing.dailySecondsMap || {}), ...(decoded.dailySecondsMap || {}) },
+                    masteredItems: Array.from(new Set([...(existing.masteredItems || []), ...(decoded.masteredItems || [])])),
+                    practicedOxford: Array.from(new Set([...(existing.practicedOxford || []), ...(decoded.practicedOxford || [])]))
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+                if (decoded.ghToken) localStorage.setItem('em_gh_token', decoded.ghToken);
+                if (decoded.ghGistId) localStorage.setItem('em_gh_gist_id', decoded.ghGistId);
+                if (decoded.geminiKey) localStorage.setItem('em_gemini_api_key', decoded.geminiKey);
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+                showToast("Progression transférée avec succès via QR Code !", "fa-qrcode text-emerald-400");
+            } catch (e) {
+                console.warn("Erreur lecture QR sync", e);
             }
         }
 
@@ -2105,10 +2125,10 @@
             const btn = document.getElementById('btn-ai-key-status');
             if (!btn) return;
             if (getGeminiApiKey()) {
-                btn.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold transition-colors cursor-pointer";
+                btn.className = "w-8 h-8 md:w-auto md:h-auto flex items-center justify-center gap-1.5 md:px-2.5 md:py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold transition-colors cursor-pointer";
                 btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-emerald-600"></i><span class="hidden md:inline">IA Active ✓</span>`;
             } else {
-                btn.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-700 text-xs font-bold transition-colors cursor-pointer";
+                btn.className = "w-8 h-8 md:w-auto md:h-auto flex items-center justify-center gap-1.5 md:px-2.5 md:py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-700 text-xs font-bold transition-colors cursor-pointer";
                 btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-violet-600"></i><span class="hidden md:inline">IA Illimitée</span>`;
             }
         }
@@ -2126,8 +2146,9 @@
                 }
                 const mBtn = document.getElementById(`mnav-${t}`);
                 if (mBtn) {
-                    mBtn.classList.toggle('text-indigo-600', t === tabId);
-                    mBtn.classList.toggle('text-slate-500', t !== tabId);
+                    mBtn.className = t === tabId
+                        ? "shrink-0 min-w-[64px] py-1 px-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-extrabold text-indigo-600 bg-indigo-50/80 cursor-pointer"
+                        : "shrink-0 min-w-[64px] py-1 px-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-500 cursor-pointer";
                 }
             });
             if (tabId === 'calendar') renderCalendarView();
@@ -3498,11 +3519,14 @@
          * INITIALISATION AU CHARGEMENT
          */
         window.addEventListener('DOMContentLoaded', () => {
+            checkIncomingURLSync();
             if ('speechSynthesis' in window) {
                 populateNaturalVoices();
                 window.speechSynthesis.onvoiceschanged = populateNaturalVoices;
             }
             loadProgress();
+            updateGitHubSyncBadge();
+            pullFromGitHubGist(false);
             updateB2PaceSimulator(30);
             renderErrorHunt();
             renderCalendarView();
