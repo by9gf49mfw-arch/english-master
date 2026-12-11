@@ -1887,6 +1887,32 @@
             const cfg = getGitHubSyncConfig();
             if (!cfg.token) return;
 
+            const cleanToken = cfg.token.replace(/\s+/g, '');
+            const authHeader = cleanToken.startsWith('ghp_') ? `token ${cleanToken}` : `Bearer ${cleanToken}`;
+
+            // Si aucun Gist ID n'est encore enregistré, cherche si un Gist EnglishMaster existe déjà sur le compte
+            let targetGistId = cfg.gistId;
+            if (!targetGistId) {
+                try {
+                    const listRes = await fetch(`https://api.github.com/gists?per_page=30&_=${Date.now()}`, {
+                        headers: {
+                            'Authorization': authHeader,
+                            'Accept': 'application/vnd.github+json'
+                        }
+                    });
+                    if (listRes.ok) {
+                        const gists = await listRes.json();
+                        const existing = Array.isArray(gists) && gists.find(g => g.files && g.files["englishmaster-progress.json"]);
+                        if (existing && existing.id) {
+                            targetGistId = existing.id;
+                            localStorage.setItem('em_gh_gist_id', targetGistId);
+                            const idInput = document.getElementById('gh-gist-id-input');
+                            if (idInput) idInput.value = targetGistId;
+                        }
+                    }
+                } catch (e) { /* ignore et crée un nouveau Gist */ }
+            }
+
             const payloadContent = localStorage.getItem(STORAGE_KEY) || '{}';
             const body = {
                 description: "EnglishMaster Pro - Sauvegarde personnelle automatique",
@@ -1897,18 +1923,21 @@
             };
 
             try {
-                const isUpdate = Boolean(cfg.gistId);
-                const url = isUpdate ? `https://api.github.com/gists/${cfg.gistId}` : `https://api.github.com/gists`;
+                const isUpdate = Boolean(targetGistId);
+                const url = isUpdate ? `https://api.github.com/gists/${targetGistId}` : `https://api.github.com/gists`;
                 const res = await fetch(url, {
                     method: isUpdate ? 'PATCH' : 'POST',
                     headers: {
-                        'Authorization': `Bearer ${cfg.token}`,
+                        'Authorization': authHeader,
                         'Accept': 'application/vnd.github+json',
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(body)
                 });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) {
+                    const errJson = await res.json().catch(() => ({}));
+                    throw new Error(errJson.message || `HTTP ${res.status}`);
+                }
                 const data = await res.json();
                 if (data.id) {
                     localStorage.setItem('em_gh_gist_id', data.id);
@@ -1923,7 +1952,74 @@
                 if (notifyUser) showToast("Progression synchronisée sur ton GitHub !", "fa-circle-check text-emerald-400");
             } catch (err) {
                 updateGitHubSyncBadge('Erreur Synchro');
-                if (notifyUser) showToast("Token GitHub invalide ou case 'gist' non cochée.", "fa-triangle-exclamation text-rose-400");
+                if (notifyUser) showToast(`GitHub : ${err.message} (vérifie le token & la case 'gist')`, "fa-triangle-exclamation text-rose-400");
+            }
+        }
+
+        async function pullFromGitHubGist(notifyUser = false) {
+            const tokenInput = document.getElementById('gh-token-input');
+            const idInput = document.getElementById('gh-gist-id-input');
+            if (tokenInput && tokenInput.value.trim()) localStorage.setItem('em_gh_token', tokenInput.value.trim());
+            if (idInput && idInput.value.trim()) localStorage.setItem('em_gh_gist_id', idInput.value.trim());
+
+            const cfg = getGitHubSyncConfig();
+            if (!cfg.token) {
+                if (notifyUser) showToast("Renseigne ton Token GitHub.", "fa-triangle-exclamation text-amber-400");
+                return;
+            }
+            const cleanToken = cfg.token.replace(/\s+/g, '');
+            const authHeader = cleanToken.startsWith('ghp_') ? `token ${cleanToken}` : `Bearer ${cleanToken}`;
+
+            try {
+                let targetGistId = cfg.gistId;
+                if (!targetGistId) {
+                    const listRes = await fetch(`https://api.github.com/gists?per_page=30&_=${Date.now()}`, {
+                        headers: { 'Authorization': authHeader, 'Accept': 'application/vnd.github+json' }
+                    });
+                    if (listRes.ok) {
+                        const gists = await listRes.json();
+                        const existing = Array.isArray(gists) && gists.find(g => g.files && g.files["englishmaster-progress.json"]);
+                        if (existing && existing.id) {
+                            targetGistId = existing.id;
+                            localStorage.setItem('em_gh_gist_id', targetGistId);
+                            if (idInput) idInput.value = targetGistId;
+                        }
+                    }
+                }
+                if (!targetGistId) {
+                    if (notifyUser) showToast("Aucun coffre trouvé : clique d'abord sur 'Activer & Synchroniser'.", "fa-info-circle text-sky-400");
+                    return;
+                }
+
+                const res = await fetch(`https://api.github.com/gists/${targetGistId}?_=${Date.now()}`, {
+                    cache: 'no-store',
+                    headers: {
+                        'Authorization': authHeader,
+                        'Accept': 'application/vnd.github+json'
+                    }
+                });
+                if (!res.ok) {
+                    const errJson = await res.json().catch(() => ({}));
+                    throw new Error(errJson.message || `HTTP ${res.status}`);
+                }
+                const data = await res.json();
+                const fileContent = data?.files?.["englishmaster-progress.json"]?.content;
+                if (fileContent) {
+                    const remoteData = JSON.parse(fileContent);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteData));
+                    loadProgress();
+                    renderCalendarView();
+                    renderConjugationSidebar();
+                    renderGrammarChaptersList();
+                    renderOxfordGrid();
+                    renderSRSView();
+                    const nowStr = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                    localStorage.setItem('em_gh_last_sync', nowStr);
+                    updateGitHubSyncBadge('Synchro OK ✓');
+                    if (notifyUser) showToast("Progression récupérée depuis GitHub !", "fa-cloud-arrow-down text-emerald-400");
+                }
+            } catch (err) {
+                if (notifyUser) showToast(`GitHub : ${err.message}`, "fa-triangle-exclamation text-rose-400");
             }
         }
 
@@ -2702,7 +2798,11 @@
             const generated = await generateExtraExercisesWithAI(`Chapitre de grammaire anglaise (${lvl}) : ${ch.t}. Règle : ${ch.r}`);
             if (generated && generated.length > 0) {
                 state.customGrammarExercise = generated[0];
-                showToast("Nouvel exercice grammatical généré !", "fa-wand-magic-sparkles text-violet-400");
+                showToast("Nouvel exercice grammatical généré par l'IA !", "fa-wand-magic-sparkles text-violet-400");
+            } else {
+                const fallbackList = generateOfflineGrammarFallback(lvl, ch);
+                state.customGrammarExercise = fallbackList[Math.floor(Math.random() * fallbackList.length)];
+                showToast("Exercice alternatif chargé (vérifie ta clé API dans IA Active).", "fa-rotate text-sky-400");
             }
             renderGrammarChapterContent();
         }
@@ -3370,18 +3470,55 @@
         function clearErrorNotebook() { state.errorNotebook = []; saveProgress(); renderSRSView(); }
 
         /**
-         * 4. INTÉGRATION API GEMINI
+         * 4. INTÉGRATION API GEMINI (COMPATIBLE CLÉS AQ... & AIza... + SECOURS HORS-LIGNE)
          */
+        async function callGeminiWithFallback(apiKey, payload) {
+            const cleanKey = apiKey.replace(/\s+/g, '');
+            const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
+            let lastErr = 'Erreur inconnue';
+            for (const model of models) {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'x-goog-api-key': cleanKey
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    if (!res.ok || data?.error) {
+                        lastErr = data?.error?.message || `HTTP ${res.status}`;
+                        continue;
+                    }
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) return { text };
+                } catch (e) {
+                    lastErr = e.message || 'Erreur réseau';
+                }
+            }
+            return { error: lastErr };
+        }
+
+        function generateOfflineGrammarFallback(lvl, ch) {
+            const templates = [
+                { prompt: `🇫🇷 Traduis en appliquant la règle (${ch.t}) : "${ch.writeFr}"`, answers: ch.writeEn, explanation: ch.r },
+                { prompt: `🔄 Reformule ou complète selon le modèle : "${ch.ex}"`, answers: [ch.ex], explanation: `${ch.r} (${ch.f})` },
+                { prompt: `✍️ Écris une phrase personnelle utilisant la structure : ${ch.f}`, answers: [ch.ex, ...ch.writeEn], explanation: ch.r }
+            ];
+            return templates;
+        }
+
         async function generateExtraExercisesWithAI(topicDescription) {
             const apiKey = getGeminiApiKey();
             if (!apiKey) {
                 openModal('modal-ai-settings');
-                showToast("Ajoute ta clé API Gemini gratuite pour générer des exercices à l'infini !", "fa-key text-amber-400");
+                showToast("Colle ta clé Google AI Studio puis clique sur 'Enregistrer la clé'.", "fa-key text-amber-400");
                 return null;
             }
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
             const payload = {
-                contents: [{ parts: [{ text: `Génère 3 nouveaux exercices variés pour un élève francophone visant le niveau B2 sur le thème : ${topicDescription}. Réponds uniquement en JSON selon le schéma.` }] }],
+                contents: [{ parts: [{ text: `Génère 3 nouveaux exercices variés en français/anglais pour un élève francophone visant le niveau B2 sur le thème : ${topicDescription}. Chaque exercice doit avoir un énoncé clair ('prompt'), un tableau des réponses acceptées ('answers') et une explication courte en français ('explanation').` }] }],
                 generationConfig: {
                     responseMimeType: "application/json",
                     responseSchema: {
@@ -3399,15 +3536,18 @@
                     }
                 }
             };
-            try {
-                const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-                const data = await res.json();
-                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                return text ? JSON.parse(text) : null;
-            } catch (e) {
-                showToast("Erreur réseau ou clé API invalide.", "fa-triangle-exclamation text-rose-400");
-                return null;
+            const result = await callGeminiWithFallback(apiKey, payload);
+            if (result.text) {
+                try {
+                    const cleanJson = result.text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+                    return JSON.parse(cleanJson);
+                } catch (e) {
+                    showToast("Réponse IA illisible, réessaie.", "fa-triangle-exclamation text-rose-400");
+                    return null;
+                }
             }
+            showToast(`API Gemini : ${result.error}`, "fa-triangle-exclamation text-rose-400");
+            return null;
         }
 
         async function generateAIDialogue() {
@@ -3417,7 +3557,6 @@
             btn.disabled = true;
             btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i>Création...`;
 
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
             const payload = {
                 contents: [{ parts: [{ text: "Crée un court dialogue réaliste en anglais (niveau B1/B2, 3 répliques) avec une question de compréhension en français et 3 choix." }] }],
                 generationConfig: {
@@ -3442,28 +3581,27 @@
                     }
                 }
             };
-            try {
-                const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-                const data = await res.json();
-                const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (raw) {
-                    ORAL_DIALOGUES.push(JSON.parse(raw));
+            const result = await callGeminiWithFallback(apiKey, payload);
+            if (result.text) {
+                try {
+                    const cleanJson = result.text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+                    ORAL_DIALOGUES.push(JSON.parse(cleanJson));
                     state.oralIdx = ORAL_DIALOGUES.length - 1;
                     renderOralDialogue();
                     showToast("Nouveau dialogue audio créé par l'IA !", "fa-headphones text-sky-400");
+                } catch (e) {
+                    showToast("Erreur de lecture du dialogue IA.", "fa-triangle-exclamation text-rose-400");
                 }
-            } catch (e) {
-                showToast("Impossible de contacter l'IA.", "fa-triangle-exclamation text-rose-400");
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Nouveau dialogue IA`;
+            } else {
+                showToast(`API Gemini : ${result.error}`, "fa-triangle-exclamation text-rose-400");
             }
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Nouveau dialogue IA`;
         }
 
         async function callGeminiStructuredFeedback(userText, contextInstruction) {
             const apiKey = getGeminiApiKey();
             if (apiKey) {
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
                 const payload = {
                     contents: [{ parts: [{ text: `Contexte : ${contextInstruction}\nTexte élève : "${userText}"` }] }],
                     systemInstruction: { parts: [{ text: "Tu es professeur d'anglais expert (niveau A2 vers B2, Oxford 3000). Corrige en français de façon bienveillante et précise au format JSON." }] },
@@ -3493,12 +3631,13 @@
                         }
                     }
                 };
-                try {
-                    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-                    const data = await res.json();
-                    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (raw) return JSON.parse(raw);
-                } catch (e) { console.warn(e); }
+                const result = await callGeminiWithFallback(apiKey, payload);
+                if (result.text) {
+                    try {
+                        const cleanJson = result.text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+                        return JSON.parse(cleanJson);
+                    } catch (e) { console.warn(e); }
+                }
             }
 
             let corrected = userText.charAt(0).toUpperCase() + userText.slice(1);
@@ -3508,7 +3647,7 @@
                 score: 80,
                 cefrLevel: userText.split(/\s+/).length > 12 ? "B1" : "A2+",
                 correctedText: corrected,
-                explanations: "Astuce : Configure ta clé API Gemini gratuite (bouton 'IA Illimitée' en haut) pour obtenir une analyse grammaticale ultra-détaillée sur mesure.",
+                explanations: "Astuce : Vérifie ta clé API Gemini dans 'IA Illimitée' pour obtenir une analyse détaillée.",
                 vocabularyUpgrades: [
                     { basic: "very important", advanced: "crucial / essential (B2)", reason: "Plus précis et naturel à l'écrit." }
                 ]
